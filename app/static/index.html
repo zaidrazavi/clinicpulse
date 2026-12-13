@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbour Skin &amp; Smile Clinic</title>
+  <meta name="description" content="Skin and dental care. Send us your question and a real member of our team will get back to you.">
+  <link rel="icon" href="/static/img/clinic-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="header" id="header">
+<div class="util" id="util">
+  <div class="wrap">
+    <span>Questions about a treatment? <a href="#enquire">Ask us here</a>, we read every message.</span>
+    <span class="hide-sm"><span data-clinic="city">Dubai</span> · English &amp; العربية</span>
+  </div>
+</div>
+  <div class="wrap header__bar">
+    <a class="brand" href="#top" aria-label="Home">
+      <img src="/static/img/clinic-mark.svg" alt="">
+      <span><span data-clinic="name">Harbour Skin &amp; Smile Clinic</span><small data-clinic="city">Dubai</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#treatments">Treatments</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn--sm" href="#enquire" data-roll="Enquire"></a>
+  </div>
+</header>
+
+<div id="smooth-wrapper">
+<div id="smooth-content">
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <p class="label" data-anim="slideUp">Skin &amp; dental care · <span data-clinic="city">Dubai</span></p>
+        <h1 style="margin-top:1rem" data-anim="slideUp">Feel at home<br>in your <span class="rot" id="rot">skin.</span></h1>
+        <p class="hero__sub" data-anim="slideUp">Tell us what's on your mind, from a quick price question to something that can't wait.
+          A real member of our team reads every message and gets back to you.</p>
+        <div class="hero__cta" data-anim="slideUp">
+          <a class="btn" href="#enquire" data-roll="Send an enquiry"></a>
+          <a class="btn btn--ghost" href="#treatments" data-roll="Explore treatments" data-noarrow></a>
+        </div>
+        <div class="hero__trust" data-anim="slideUp">
+          <div><b>2 min</b>to send an enquiry</div>
+          <div><b>Real people</b>read every message</div>
+          <div><b>EN · ع</b>English &amp; Arabic</div>
+        </div>
+      </div>
+      <div class="hero__media" data-anim="scaleUp">
+        <img src="/static/img/photos/hero.webp" alt="A smiling patient relaxing in a sunlit room" width="1024" height="1536" fetchpriority="high" data-anim="imgScale">
+        <div class="float-card float-card--b"><span class="dot"></span>Team online now</div>
+        <div class="float-card float-card--a"><span class="label">Most asked</span><b id="most-asked">Dental implants</b></div>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
+  </section>
+
+  <!-- TREATMENTS -->
+  <section class="section" id="treatments">
+    <div class="wrap">
+      <div class="section__head">
+        <div><p class="label" data-anim="slideUp">Treatments</p><h2 data-anim="slideUp">Care for the way you look, and the way you feel about it.</h2></div>
+        <p data-anim="slideUp">Pick what you're curious about and ask us anything: price, downtime, how many sessions. No question is too small.</p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS (pinned stack on desktop) -->
+  <section class="stack" id="how">
+    <div class="wrap stack__inner" id="stack">
+      <div class="stack__copy">
+        <p class="label">How it works</p>
+        <h2>From your first question to your first visit.</h2>
+        <p>No phone queues and no chasing. Your message goes straight to the person who can help, and urgent messages go to the front of the line.</p>
+        <div class="progress" id="progress"><i></i><i></i><i></i></div>
+      </div>
+      <div class="stack__cards" id="stack-cards">
+        <article class="stack__card c-blue">
+          <div class="stack__step"><span class="label">Step 01</span>
+            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="12" width="40" height="30" rx="10"/><path d="M18 24h20M18 31h12"/></svg></div>
+          <div><h3>Tell us what you need</h3><p>Write in your own words, in English or Arabic. Add a phone number if you'd like a call back on WhatsApp.</p></div>
+        </article>
+        <article class="stack__card c-violet">
+          <div class="stack__step"><span class="label">Step 02</span>
+            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="28" cy="28" r="18"/><path d="M28 18v10l7 5"/></svg></div>
+          <div><h3>We read it and prioritise it</h3><p>Our team sees your message right away. Anything that sounds urgent is flagged so someone calls you first.</p></div>
+        </article>
+        <article class="stack__card c-green">
+          <div class="stack__step"><span class="label">Step 03</span>
+            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="12" width="36" height="34" rx="8"/><path d="M10 22h36M20 8v8M36 8v8M21 33l5 5 9-10"/></svg></div>
+          <div><h3>Book at a time that suits you</h3><p>We answer your questions, then help you book a consultation when it suits you.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTO BAND -->
+  <section class="section">
+    <div class="wrap">
+      <div class="photo-band" data-anim="scaleUp">
+        <img src="/static/img/photos/clinic.webp" alt="Our calm, light-filled reception" width="1536" height="1024" loading="lazy" decoding="async" data-anim="imgScale">
+        <div class="photo-band__tag"><b>A calm place to start</b><span class="muted">Light, quiet rooms and a team that takes the time to listen.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT (scrubbed word fade) -->
+  <section class="section statement">
+    <div class="wrap"><p id="statement">Good care starts with being heard. Every message that reaches us is read, prioritised and answered by a real person, never left sitting in an inbox.</p></div>
+  </section>
+
+  <!-- ENQUIRY -->
+  <section class="section" id="enquire">
+    <div class="wrap enquire">
+      <div class="enquire__side">
+        <p class="label" data-anim="slideUp">Enquire</p>
+        <h2 data-anim="slideUp">Ask us anything.</h2>
+        <p data-anim="slideUp">Prices, downtime, whether a treatment is right for you. Send it here and our team will reply. If it's a medical emergency, please call your local emergency number.</p>
+        <div class="contact-list" data-anim="slideUp">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-clinic="city">Dubai</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Replies during clinic hours</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Your details stay private</div>
+        </div>
+      </div>
+      <div class="panel" data-anim="cardRight">
+        <form class="form" id="form" novalidate>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required></div>
+          <div class="field"><label for="f-treatment">Interested in</label><select id="f-treatment" name="treatment"><option value="">Not sure yet</option></select></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200"></div>
+          <div class="field"><label for="f-phone">Phone / WhatsApp</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+          <div class="field full"><label for="f-message">Your message</label><textarea id="f-message" name="message" maxlength="3000" required placeholder="Hi, I'd like to know…"></textarea></div>
+          <label class="check full"><input type="checkbox" id="f-consent" required><span>I agree that the clinic can contact me about this enquiry. We never share your details.</span></label>
+          <div class="form__foot full">
+            <p class="form__err" id="f-err" role="alert"></p>
+            <button class="btn" type="submit" id="f-submit" data-roll="Send enquiry"></button>
+          </div>
+        </form>
+        <div class="thanks" id="thanks" hidden>
+          <div class="thanks__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3 id="t-title">Thank you.</h3>
+          <p id="t-msg"></p>
+          <span class="ref" id="t-ref"></span>
+          <div><button class="btn btn--light" type="button" id="t-again" data-roll="Send another" data-noarrow></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section__head"><div><p class="label" data-anim="slideUp">FAQ</p><h2 data-anim="slideUp">Good to know</h2></div></div>
+      <div class="faq" id="faq-list">
+        <div class="faq__item" data-anim="slideUp"><button class="faq__q" aria-expanded="false">How quickly will someone reply?<span class="faq__icon">+</span></button>
+          <div class="faq__a"><p>Our team sees new messages as they arrive and replies during clinic hours. If your message sounds urgent, it's flagged so we call you first.</p></div></div>
+        <div class="faq__item" data-anim="slideUp"><button class="faq__q" aria-expanded="false">Is the first consultation an obligation to book?<span class="faq__icon">+</span></button>
+          <div class="faq__a"><p>No. Ask as many questions as you like. A consultation is simply where we look at your goals and explain the options honestly.</p></div></div>
+        <div class="faq__item" data-anim="slideUp"><button class="faq__q" aria-expanded="false">Can I write in Arabic?<span class="faq__icon">+</span></button>
+          <div class="faq__a"><p>Yes. Write in English or Arabic and we'll reply in the same language.</p></div></div>
+        <div class="faq__item" data-anim="slideUp"><button class="faq__q" aria-expanded="false">What happens to my details?<span class="faq__icon">+</span></button>
+          <div class="faq__a"><p>Your details are only used to answer your enquiry. Before our assistant software reads a message to help prioritise it, names, emails and phone numbers are removed.</p></div></div>
+      </div>
+
+      <div class="band" data-anim="scaleUp">
+        <div class="band__glow"></div>
+        <h2>Ready when you are. <span>Ask your first question today.</span></h2>
+        <a class="btn btn--light" href="#enquire" data-roll="Send an enquiry"></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div>© <span id="year"></span> <span data-clinic="name">Harbour Skin &amp; Smile Clinic</span> · <span data-clinic="city">Dubai</span></div>
+    <div class="footer__links">
+      <a href="#treatments">Treatments</a><a href="#enquire">Enquire</a>
+      <a class="powered" href="/login"><img src="/static/img/mark.svg" alt="">Team login</a>
+    </div>
+  </div>
+</footer>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" integrity="sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollSmoother.min.js" integrity="sha384-UBrN+CoHHGgqL39pifrs8DrCpDnJh1YKy4iyhEEV/4e9lLCaStS9toSKHYVYcZlT" crossorigin="anonymous"></script>
+<script src="/static/common.js"></script>
+<script src="/static/site.js"></script>
+</body>
+</html>

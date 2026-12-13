@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead desk · ClinicPulse</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/static/img/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/team.css">
+</head>
+<body class="team" hidden>
+<header class="topbar">
+  <a class="auth__brand" href="/app"><img src="/static/img/mark.svg" alt="">ClinicPulse</a>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-view="leads" class="is-active">Leads <span class="count" id="open-count"></span></button>
+    <button role="tab" data-view="insights">Insights</button>
+    <button role="tab" data-view="settings">Settings</button>
+    <button role="tab" data-view="team">Team</button>
+  </nav>
+  <div class="topbar__right">
+    <span class="live" id="live" title="Live updates"><span class="live__dot"></span><span id="live-text">Connecting…</span></span>
+    <a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">View website</a>
+    <div class="me"><span class="avatar" id="me-avatar"></span><div><b id="me-name"></b><small id="me-role"></small></div>
+      <button class="link" id="logout">Sign out</button></div>
+  </div>
+</header>
+
+<main class="team__main">
+  <!-- LEADS -->
+  <section class="view" data-view="leads">
+    <div class="kpis" id="kpis"></div>
+    <div class="toolbar">
+      <div class="chips" id="filters">
+        <button data-f="open" class="is-active">Open</button>
+        <button data-f="urgent">Urgent</button>
+        <button data-f="hot">Hot</button>
+        <button data-f="mine">Mine</button>
+        <button data-f="booked">Booked</button>
+        <button data-f="all">All</button>
+        <button data-f="spam">Spam</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Search name, treatment, message…" aria-label="Search leads">
+    </div>
+    <div class="desk">
+      <div class="list" id="list" aria-live="polite"></div>
+      <article class="detail" id="detail">
+        <div class="empty" id="detail-empty"><img src="/static/img/clinic-mark.svg" alt=""><p>Select an enquiry to see the AI triage, the drafted reply and the timeline.</p></div>
+        <div id="detail-body" hidden>
+          <div class="detail__head">
+            <div><p class="label" id="d-ref"></p><h2 id="d-name"></h2><p class="muted" id="d-meta"></p></div>
+            <div class="detail__badges" id="d-badges"></div>
+          </div>
+          <div class="msg" id="d-message"></div>
+          <div class="grid2">
+            <div class="box">
+              <p class="label">AI triage</p>
+              <dl class="kv">
+                <dt>Treatment</dt><dd id="d-treatment"></dd>
+                <dt>Intent</dt><dd><div class="meter"><i id="d-meter"></i></div><span id="d-intent"></span></dd>
+                <dt>Language</dt><dd id="d-lang"></dd>
+                <dt>Summary</dt><dd id="d-summary"></dd>
+                <dt>Next step</dt><dd id="d-next"></dd>
+                <dt>Engine</dt><dd class="muted" id="d-engine"></dd>
+              </dl>
+            </div>
+            <div class="box box--reply">
+              <p class="label">Drafted reply <span class="muted">(review before sending)</span></p>
+              <textarea id="d-reply" rows="7"></textarea>
+              <div class="row">
+                <a class="btn btn--sm" id="d-wa" target="_blank" rel="noopener">WhatsApp</a>
+                <a class="btn btn--sm btn--light" id="d-mail">Email</a>
+                <button class="btn btn--sm btn--light" id="d-copy">Copy</button>
+                <a class="btn btn--sm btn--light" id="d-call">Call</a>
+              </div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="box">
+              <p class="label">Status</p>
+              <div class="chips chips--status" id="d-status"></div>
+              <p class="label" style="margin-top:1.25rem">Assigned to</p>
+              <select id="d-assign" class="select"></select>
+            </div>
+            <div class="box">
+              <p class="label">Timeline</p>
+              <ol class="timeline" id="d-timeline"></ol>
+              <form class="note" id="d-note"><input id="d-note-text" maxlength="2000" placeholder="Add a note for the team…" aria-label="Note"><button class="btn btn--sm" type="submit">Add</button></form>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="view" data-view="insights" hidden>
+    <div class="kpis" id="kpis2"></div>
+    <div class="grid2">
+      <div class="box"><p class="label">Enquiries by treatment</p><div class="bars" id="bars-treatment"></div></div>
+      <div class="box"><p class="label">Enquiries by source</p><div class="bars" id="bars-source"></div></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" data-view="settings" hidden>
+    <div class="grid2">
+      <form class="box" id="clinic-form">
+        <p class="label">Clinic profile</p>
+        <p class="muted small">This updates your public website and how the AI writes replies. Changes go live immediately.</p>
+        <div class="field"><label for="c-name">Clinic name</label><input id="c-name" maxlength="80" required></div>
+        <div class="field"><label for="c-city">City</label><input id="c-city" maxlength="60" required></div>
+        <div class="field"><label for="c-services">Services (one per line)</label><textarea id="c-services" rows="7" required></textarea></div>
+        <div class="field"><label for="c-tone">Reply tone</label><input id="c-tone" maxlength="300" required></div>
+        <div class="field"><label for="c-booking">Booking link</label><input id="c-booking" maxlength="300" required></div>
+        <div class="row"><button class="btn btn--sm" type="submit">Save changes</button><span class="saved" id="c-saved"></span></div>
+        <p class="form__err" id="c-err"></p>
+      </form>
+      <div>
+        <div class="box">
+          <p class="label">Connect other forms</p>
+          <p class="muted small">Send Typeform, Tally or any JSON form to this webhook and enquiries land here too.</p>
+          <div class="field"><label>Webhook URL</label><input id="i-url" readonly></div>
+          <div class="field"><label>Secret (header X-Webhook-Secret)</label><input id="i-secret" readonly></div>
+          <p class="muted small" id="i-engine"></p>
+        </div>
+        <div class="box">
+          <p class="label">Sample data</p>
+          <p class="muted small">Sample enquiries are marked "Sample" and never mixed up with real ones.</p>
+          <div class="row"><button class="btn btn--sm btn--light" id="demo-add">Add samples</button><button class="btn btn--sm btn--light" id="demo-clear">Remove all samples</button></div>
+          <p class="muted small" id="demo-msg"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="view" data-view="team" hidden>
+    <div class="grid2">
+      <div class="box"><p class="label">Team members</p><div class="members" id="members"></div></div>
+      <div>
+        <form class="box" id="member-form">
+          <p class="label">Add a team member</p>
+          <p class="muted small">Share the temporary password with them privately. They can change it after signing in.</p>
+          <div class="field"><label for="m-name">Name</label><input id="m-name" maxlength="80" required></div>
+          <div class="field"><label for="m-email">Email</label><input id="m-email" type="email" required></div>
+          <div class="field"><label for="m-role">Role</label><select id="m-role" class="select"><option value="staff">Staff: handles leads</option><option value="admin">Admin: also settings and team</option></select></div>
+          <div class="field"><label for="m-password">Temporary password (10+ characters)</label><input id="m-password" minlength="10" autocomplete="new-password" required></div>
+          <button class="btn btn--sm" type="submit">Add member</button>
+          <p class="form__err" id="m-err"></p>
+        </form>
+        <form class="box" id="pw-form">
+          <p class="label">Change my password</p>
+          <div class="field"><label for="pw-current">Current password</label><input id="pw-current" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label for="pw-new">New password (10+ characters)</label><input id="pw-new" type="password" minlength="10" autocomplete="new-password" required></div>
+          <button class="btn btn--sm" type="submit">Change password</button>
+          <p class="form__err" id="pw-err"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/common.js"></script>
+<script src="/static/team.js"></script>
+</body>
+</html>

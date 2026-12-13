@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · ClinicPulse</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/static/img/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/team.css">
+</head>
+<body class="auth">
+  <main class="auth__card">
+    <a class="auth__brand" href="/"><img src="/static/img/mark.svg" alt="">ClinicPulse</a>
+    <p class="label" style="margin-top:2rem" id="mode-label">Team sign in</p>
+    <h1 class="auth__title" id="mode-title">Welcome back.</h1>
+    <p class="muted" id="mode-sub">Sign in to see new enquiries the moment they arrive.</p>
+
+    <form id="login" class="auth__form" novalidate>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <p class="form__err" id="err" role="alert"></p>
+      <button class="btn" type="submit" id="submit">Sign in</button>
+    </form>
+
+    <form id="setup" class="auth__form" hidden novalidate>
+      <div class="field"><label for="s-name">Your name</label><input id="s-name" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="s-email">Email</label><input id="s-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="s-password">Password (10+ characters)</label><input id="s-password" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div class="field" id="token-field" hidden><label for="s-token">Setup token</label><input id="s-token" autocomplete="off" spellcheck="false"><small class="muted">Find it in your hosting dashboard as SETUP_TOKEN.</small></div>
+      <label class="check"><input type="checkbox" id="s-demo" checked><span>Add a few sample enquiries so I can try things out (you can remove them later in Settings).</span></label>
+      <p class="form__err" id="s-err" role="alert"></p>
+      <button class="btn" type="submit" id="s-submit">Create workspace</button>
+    </form>
+    <p class="auth__foot muted"><a href="/">← Back to the website</a></p>
+  </main>
+  <script src="/static/common.js"></script>
+  <script src="/static/auth.js"></script>
+</body>
+</html>

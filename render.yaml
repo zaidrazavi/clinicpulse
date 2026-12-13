@@ -1,0 +1,35 @@
+# One-click deploy on Render (Blueprint). Uses a small persistent disk so leads, team accounts
+# and settings survive restarts and redeploys. A persistent disk needs a paid instance (Starter).
+services:
+  - type: web
+    name: clinicpulse
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    disk:
+      name: clinicpulse-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DB_PATH
+        value: /var/data/leads.db
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: SETUP_TOKEN          # needed once, on /setup, to create the owner account
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY       # optional: leave empty for the free rules engine
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: SLACK_WEBHOOK_URL    # optional
+        sync: false
+      - key: CLINIC_NAME
+        value: Harbour Skin & Smile Clinic
+      - key: CLINIC_CITY
+        value: Dubai

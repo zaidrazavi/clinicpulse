@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="ClinicPulse">
+  <rect width="40" height="40" rx="11" fill="#1d1d1d"/>
+  <path d="M6.5 19.5H12l2.6-5.2 3.6 9.4 2.6-6.2 1.6 2H27c3.2 0 5.2 1.7 5.2 4.3S30.2 28 27 28h-2.6l-3.6 3.4V28" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
