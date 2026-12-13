@@ -2,7 +2,7 @@
 
 **A patient website plus a live team lead desk, kept in sync.** Patients send an enquiry on the clinic's website. In about a second, ClinicPulse works out the treatment, urgency, booking intent and spam, and drafts a reply in the clinic's tone. The enquiry then appears **live** on every signed-in team member's screen, so the right person calls the right patient first.
 
-> Website: **[YOUR-URL]** · Team desk: **[YOUR-URL]/app** · API docs: **[YOUR-URL]/docs**
+> Website: **https://clinicpulse-tdv1.onrender.com** · Team desk: **https://clinicpulse-tdv1.onrender.com/app** · API docs: **https://clinicpulse-tdv1.onrender.com/docs**
 
 ## What's in it
 
@@ -67,7 +67,7 @@ Configuration is through environment variables (see `.env.example`). For local u
 pytest -q
 ```
 
-There are 25 tests. Core: PII redaction, rules triage, emergency escalation, and the Gemini path (mocked: redaction, cost, bad-output fallback, treatment clamping), plus Typeform/Tally parsing. API: public enquiry hides internal triage, rate limiting, auth required on every team route, one-time setup + setup token, cookie flags, CSRF, the lead workflow with its event timeline, live-sync events, the webhook secret, settings flowing to the website and the AI, roles (staff can't change settings or the team), deactivation ending sessions, password change, and adding/removing sample data.
+There are 28 tests. Core: PII redaction, rules triage, emergency escalation, and the Gemini path (mocked: redaction, cost, bad-output fallback, treatment clamping), plus Typeform/Tally parsing. API: public enquiry hides internal triage, rate limiting, auth required on every team route, one-time setup + setup token, cookie flags, CSRF, the lead workflow with its event timeline, live-sync events, the webhook secret, settings flowing to the website and the AI, roles (staff can't change settings or the team), deactivation ending sessions, password change, and adding/removing sample data.
 
 ## Deploy on Render
 
