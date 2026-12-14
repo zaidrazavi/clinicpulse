@@ -63,7 +63,24 @@ CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS llm_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lead_id INTEGER REFERENCES leads(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    step TEXT NOT NULL, engine TEXT NOT NULL, prompt TEXT NOT NULL,
+    tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, cost_usd REAL NOT NULL,
+    latency_ms INTEGER NOT NULL, ok INTEGER NOT NULL, error TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_llm_calls_lead ON llm_calls(lead_id);
 """
+
+# Columns added after the first release. Existing databases get them via ALTER TABLE on start-up.
+_LEAD_MIGRATIONS = {
+    "confidence": "INTEGER",
+    "red_flags": "TEXT NOT NULL DEFAULT ''",
+    "prompt_version": "TEXT NOT NULL DEFAULT ''",
+    "route": "TEXT NOT NULL DEFAULT ''",
+}
 
 _REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O/1/I confusion
 
@@ -87,6 +104,10 @@ class Store:
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._conn.execute("PRAGMA busy_timeout=5000")
             self._conn.executescript(_SCHEMA)
+            have = {r[1] for r in self._conn.execute("PRAGMA table_info(leads)")}
+            for col, ddl in _LEAD_MIGRATIONS.items():
+                if col not in have:
+                    self._conn.execute(f"ALTER TABLE leads ADD COLUMN {col} {ddl}")
 
     # ------------------------------------------------------------------ helpers
     def close(self) -> None:
@@ -166,7 +187,8 @@ class Store:
         row = {
             "ref": new_ref(), "created_at": ts, "updated_at": ts,
             "name": e.name, "email": e.email, "phone": e.phone, "message": e.message, "source": e.source,
-            **t.model_dump(),
+            **t.model_dump(exclude={"trace", "red_flags"}),
+            "red_flags": ",".join(t.red_flags),
             "status": "spam" if t.is_spam else "new",
             "is_demo": int(is_demo),
         }
@@ -181,8 +203,27 @@ class Store:
                 except sqlite3.IntegrityError:
                     row["ref"] = new_ref()
             lead_id = int(cur.lastrowid)
+            for c in t.trace:
+                self._conn.execute(
+                    "INSERT INTO llm_calls (lead_id, created_at, step, engine, prompt, tokens_in, tokens_out, "
+                    "cost_usd, latency_ms, ok, error) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (lead_id, ts, c["step"], c["engine"], c["prompt"], c["tokens_in"], c["tokens_out"],
+                     c["cost_usd"], c["latency_ms"], int(c["ok"]), c["error"]))
             self.add_event(lead_id, None, "created", f"via {e.source} · triaged by {t.engine}", created_at=ts)
         return self.get_lead(lead_id)
+
+    def llm_calls(self, lead_id: int) -> list[dict]:
+        return self._all("SELECT step, engine, prompt, tokens_in, tokens_out, cost_usd, latency_ms, ok, error, "
+                         "created_at FROM llm_calls WHERE lead_id = ? ORDER BY id", (lead_id,))
+
+    def llm_usage(self) -> dict:
+        """Totals for the AI-ops panel: calls, failures, spend and latency per engine."""
+        rows = self._all("SELECT engine, COUNT(*) AS calls, SUM(1 - ok) AS failures, "
+                         "ROUND(SUM(cost_usd), 6) AS cost_usd, CAST(AVG(latency_ms) AS INTEGER) AS avg_latency_ms "
+                         "FROM llm_calls GROUP BY engine ORDER BY calls DESC")
+        routes = self._all("SELECT route, COUNT(*) AS leads FROM leads WHERE route != '' "
+                           "GROUP BY route ORDER BY leads DESC LIMIT 12")
+        return {"by_engine": rows, "routes": routes}
 
     _LEAD_SELECT = ("SELECT l.*, u.name AS assigned_name FROM leads l "
                     "LEFT JOIN users u ON u.id = l.assigned_to ")

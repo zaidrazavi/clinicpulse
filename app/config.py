@@ -30,6 +30,15 @@ class Settings:
     # Estimated USD price per 1M tokens, used only for the cost read-out.
     price_in_per_m: float = 0.30
     price_out_per_m: float = 2.50
+    # Claude: `ant auth login` (then CLAUDE_ENABLED=1) or ANTHROPIC_API_KEY.
+    claude_enabled: bool = False
+    claude_timeout_s: float = 30.0
+    # Engine: rules | gemini:<model> | anthropic:<model> | router. Empty = Gemini if a key is set, else rules.
+    triage_engine: str = ""
+    prompt_version: str = "triage_v2"
+    router_primary: str = ""          # empty = Gemini if a key is set, else Claude Haiku
+    router_escalate: str = "anthropic:claude-sonnet-5-5"
+    router_min_confidence: int = 70
     webhook_secret: str = ""
     slack_webhook_url: str = ""
     db_path: Path = Path(__file__).resolve().parent.parent / "data" / "leads.db"
@@ -99,6 +108,14 @@ def load_settings() -> Settings:
         gemini_timeout_s=_float("GEMINI_TIMEOUT_S", base.gemini_timeout_s),
         price_in_per_m=_float("PRICE_IN_PER_M", base.price_in_per_m),
         price_out_per_m=_float("PRICE_OUT_PER_M", base.price_out_per_m),
+        claude_enabled=bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
+        or os.getenv("CLAUDE_ENABLED", "").lower() in {"1", "true", "yes"},
+        claude_timeout_s=_float("CLAUDE_TIMEOUT_S", base.claude_timeout_s),
+        triage_engine=os.getenv("TRIAGE_ENGINE", "").strip(),
+        prompt_version=os.getenv("PROMPT_VERSION", base.prompt_version).strip(),
+        router_primary=os.getenv("ROUTER_PRIMARY", "").strip(),
+        router_escalate=os.getenv("ROUTER_ESCALATE", base.router_escalate).strip(),
+        router_min_confidence=int(_float("ROUTER_MIN_CONFIDENCE", base.router_min_confidence)),
         webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
         slack_webhook_url=os.getenv("SLACK_WEBHOOK_URL", "").strip(),
         db_path=Path(os.getenv("DB_PATH", str(base.db_path))),

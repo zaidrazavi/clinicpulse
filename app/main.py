@@ -28,7 +28,7 @@ from .db import ROLES, STATUSES, Store
 from .events import Broadcaster
 from .notify import slack_alert
 from .seed import seed_demo
-from .triage import Enquiry, triage
+from .triage import Enquiry, default_engine, triage
 from .webhooks import parse_payload
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -100,8 +100,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.http = httpx.AsyncClient()
         app.state.bus = Broadcaster()
         app.state.store.purge_sessions()
-        log.info("Triage engine: %s", f"Gemini ({s.gemini_model})" if s.llm_enabled
-                 else "rules only (set GEMINI_API_KEY in .env to turn on AI)")
+        engine = default_engine(s)
+        log.info("Triage engine: %s", engine if engine != "rules"
+                 else "rules only (set GEMINI_API_KEY in .env, or TRIAGE_ENGINE, to turn on AI)")
         if s.seed_demo and app.state.store.lead_count() == 0:
             seed_demo(app.state.store, s)
         yield
@@ -175,7 +176,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # ------------------------------------------------------------------ public API
     @app.get("/api/health")
     async def health(request: Request):
-        return {"ok": True, "engine": f"gemini:{s.gemini_model}" if s.llm_enabled else "rules"}
+        return {"ok": True, "engine": default_engine(s)}
 
     @app.get("/api/public/clinic")
     async def public_clinic(request: Request):
@@ -365,7 +366,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def integrations(request: Request, user: dict = Depends(auth.require_admin)):
         return {"webhook_url": f"{str(request.base_url).rstrip('/')}/api/webhook/lead",
                 "webhook_secret": s.webhook_secret or None,
-                "engine": f"gemini:{s.gemini_model}" if s.llm_enabled else "rules (add GEMINI_API_KEY for AI)",
+                "engine": default_engine(s),
                 "slack": bool(s.slack_webhook_url)}
 
     @app.post("/api/demo/seed")
