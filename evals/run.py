@@ -24,6 +24,7 @@ import httpx
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 
+from app import llm  # noqa: E402
 from app.config import Settings, load_settings  # noqa: E402
 from app.triage import Enquiry, Triage, triage  # noqa: E402
 
@@ -49,7 +50,9 @@ def _pct(n: int, d: int) -> float | None:
 
 def score(rows: list[dict], preds: dict[str, dict]) -> dict:
     """Pure scoring function: golden rows + predictions keyed by id -> metrics."""
-    done = [r for r in rows if r["id"] in preds and "error" not in preds[r["id"]]]
+    # A fallback answer came from the rules engine, not the engine under test: it counts as an error.
+    done = [r for r in rows if r["id"] in preds and "error" not in preds[r["id"]]
+            and "fallback" not in preds[r["id"]].get("engine", "")]
     patients = [r for r in done if not r["spam"]]
     p = preds
 
@@ -124,17 +127,27 @@ def failures(rows: list[dict], preds: dict[str, dict]) -> list[dict]:
     return out
 
 
-async def run_engine(engine: str, rows: list[dict], s: Settings, concurrency: int) -> dict[str, dict]:
+async def run_engine(engine: str, rows: list[dict], s: Settings, concurrency: int, rpm: int = 0) -> dict[str, dict]:
     sem = asyncio.Semaphore(concurrency)
+    gap = 60 / rpm if rpm else 0.0
+    next_slot = [time.monotonic()]
     preds: dict[str, dict] = {}
     async with httpx.AsyncClient() as client:
         async def one(r: dict) -> None:
             e = Enquiry(name="Sam Patient", email=r.get("email"), phone=r.get("phone"),
                         message=r["msg"], source="eval")
             async with sem:
+                if gap:  # stay under the provider's requests-per-minute limit
+                    wait = next_slot[0] - time.monotonic()
+                    next_slot[0] = max(next_slot[0], time.monotonic()) + gap
+                    if wait > 0:
+                        await asyncio.sleep(wait)
                 try:
                     t: Triage = await triage(e, s, client, engine=engine)
                     preds[r["id"]] = t.model_dump()
+                    if "fallback" in t.engine:
+                        err = next((c["error"] for c in t.trace if c["error"]), "fallback")
+                        preds[r["id"]]["error"] = f"fell back to rules: {err[:140]}"
                 except Exception as err:  # an engine error is a scored failure, not a crash
                     preds[r["id"]] = {"error": f"{type(err).__name__}: {str(err)[:160]}"}
         await asyncio.gather(*(one(r) for r in rows))
@@ -190,8 +203,11 @@ def check_gate(engine: str, m: dict) -> list[str]:
 
 def engine_available(engine: str, s: Settings) -> str | None:
     """None if runnable, else the reason it is skipped."""
-    if engine.startswith("gemini") and not s.gemini_api_key:
-        return "not run (no GEMINI_API_KEY)"
+    if engine == "router":
+        primary = s.router_primary or (f"gemini:{s.gemini_model}" if s.gemini_api_key else "anthropic:claude-haiku-5-5")
+        return None if llm.provider_ready(primary, s) else "not run (router primary lacks credentials)"
+    if not llm.provider_ready(engine, s):
+        return "not run (no GEMINI_API_KEY)" if engine.startswith("gemini") else "not run (no Claude credentials)"
     return None
 
 
@@ -200,6 +216,7 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--engines", default="rules")
     ap.add_argument("--limit", type=int, default=0, help="only the first N rows (smoke test)")
     ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--rpm", type=int, default=0, help="max requests per minute per engine (0 = no limit)")
     ap.add_argument("--gate", action="store_true", help="fail if thresholds.json is not met")
     ap.add_argument("--tag", default="", help="only rows with this tag")
     ap.add_argument("--set", default="golden", choices=["golden", "holdout"],
@@ -224,7 +241,13 @@ async def main(argv: list[str] | None = None) -> int:
             results[engine] = {"status": skip}
             continue
         t0 = time.perf_counter()
-        preds = await run_engine(engine, rows, s, 1 if engine == "rules" else args.concurrency)
+        preds = await run_engine(engine, rows, s, 1 if engine == "rules" else args.concurrency,
+                                 0 if engine == "rules" else args.rpm)
+        if engine != "rules" and preds and all("error" in p for p in preds.values()):
+            first = next(iter(preds.values()))["error"]
+            print(f"[{engine}] every call failed ({first}); not scoring")
+            results[engine] = {"status": "failed: " + first[:60]}
+            continue
         m = score(rows, preds)
         fails = failures(rows, preds)
         results[engine] = {"metrics": m}
@@ -235,7 +258,7 @@ async def main(argv: list[str] | None = None) -> int:
         print(f"[{engine}] {len(rows)} rows in {time.perf_counter() - t0:.1f}s — "
               + ", ".join(f"{k}={v}" for k, v in m.items() if k in dict((a, 1) for a, _, _ in METRIC_LABELS)))
         if args.gate:
-            problems = check_gate(engine, m)
+            problems = check_gate(engine if args.set == "golden" else f"{engine}@{args.set}", m)
             for pr in problems:
                 print(f"  GATE FAIL [{engine}] {pr}")
             exit_code |= 1 if problems else 0

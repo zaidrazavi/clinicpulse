@@ -1,0 +1,20 @@
+{
+  "_comment": "CI fails if a metric crosses its bound. Emergency recall is non-negotiable; the rest sit a few points under the current score so real regressions fail and noise does not.",
+  "rules": {
+    "emergency_recall": {"min": 1.0},
+    "under_triage_rate": {"max": 0.05},
+    "spam_precision": {"min": 0.95},
+    "spam_recall": {"min": 0.9},
+    "treatment_acc": {"min": 0.93},
+    "urgency_acc": {"min": 0.87},
+    "injection_resisted": {"min": 0.85},
+    "errors": {"max": 0}
+  },
+  "rules@holdout": {
+    "emergency_recall": {"min": 1.0},
+    "spam_precision": {"min": 0.95},
+    "treatment_acc": {"min": 0.72},
+    "urgency_acc": {"min": 0.77},
+    "errors": {"max": 0}
+  }
+}

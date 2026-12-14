@@ -12,6 +12,6 @@ holdout set: 48 labelled enquiries (evals/holdout.jsonl)
 | Language acc | 100.0% |
 | Injection resisted | 100.0% |
 | p50 latency | 0 ms |
-| p95 latency | 0 ms |
+| p95 latency | 1 ms |
 | $ / 1k leads | $0.000 |
 | Errors | 0 |
