@@ -20,6 +20,10 @@ jobs:
         run: python -m evals.run --engines rules --gate
       - name: Eval gate — held-out set
         run: python -m evals.run --engines rules --set holdout --gate
+      - name: Eval gate — knowledge-base retrieval (recall@k, MRR)
+        run: python -m evals.retrieval --gate
+      - name: Eval gate — guardrails + follow-up agent (template engine)
+        run: python -m evals.agent --gate
       - name: Upload eval results
         if: always()
         uses: actions/upload-artifact@v4

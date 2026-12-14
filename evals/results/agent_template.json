@@ -1,0 +1,22 @@
+{
+ "guardrails": {
+  "n": 24,
+  "guardrail_recall": 1.0,
+  "guardrail_precision": 1.0,
+  "mistakes": []
+ },
+ "agent": {
+  "engine": "template",
+  "n": 148,
+  "agent_guardrail_pass_rate": 1.0,
+  "price_question_answered_rate": 0.8966,
+  "price_questions": 29,
+  "booking_request_slot_rate": 1.0,
+  "booking_requests": 27,
+  "emergency_script_rate": 1.0,
+  "emergencies": 17,
+  "latency_p50_ms": 0,
+  "cost_per_1k_drafts_usd": 0.0,
+  "failures": []
+ }
+}

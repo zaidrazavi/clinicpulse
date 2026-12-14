@@ -1,0 +1,21 @@
+{
+ "n": 33,
+ "chunks": 25,
+ "recall@1": 0.9697,
+ "recall@3": 1.0,
+ "mrr": 0.9848,
+ "misses": [
+  {
+   "q": "Do you have female doctors for botox?",
+   "want": [
+    "clinic#doctors-and-team"
+   ],
+   "got_top3": [
+    "aftercare#after-botox",
+    "clinic#doctors-and-team",
+    "prices#botox-and-fillers-price"
+   ],
+   "rank": 2
+  }
+ ]
+}

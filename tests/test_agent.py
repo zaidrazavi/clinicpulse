@@ -1,0 +1,126 @@
+"""Follow-up agent: KB retrieval, calendar, guardrails and the Claude tool-use loop (mocked, no network)."""
+import asyncio
+import json
+from dataclasses import replace
+
+import httpx2
+import pytest
+
+from app import guardrails, kb, schedule
+from app.agent import draft_followup
+from app.config import Settings
+
+S = Settings()
+LEAD = {"name": "Sara Khan", "message": "How much is Invisalign? Can I come in next week?",
+        "treatment": "Invisalign / aligners", "urgency": "low", "intent_score": 70, "is_spam": False,
+        "language": "en"}
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+def test_kb_chunks_and_search():
+    ids = [c.id for c in kb.load_chunks()]
+    assert len(ids) == len(set(ids)) >= 20
+    assert kb.search("how much for invisalign")[0].chunk.id == "prices#invisalign-and-aligners-price"
+
+
+def test_calendar_is_deterministic_and_respects_friday_hours():
+    from datetime import datetime
+    fri = datetime(2026, 12, 18, 8, 0, tzinfo=schedule.DUBAI)
+    slots = schedule.free_slots(days_ahead=1, now=fri, limit=20)
+    assert slots == schedule.free_slots(days_ahead=1, now=fri, limit=20)
+    assert all(int(x.split()[-1][:2]) >= 14 for x in slots if x.startswith("Fri"))
+
+
+def test_guardrails_block_ungrounded_and_unsafe_replies():
+    c = {x.name: x for x in guardrails.check_reply(
+        "Hi Sara, aligners are AED 5,000 and we guarantee painless results. Take 400mg ibuprofen. "
+        "See you Wed 17 Dec 10:00. You have an infection.",
+        evidence=["Clear aligner treatment ranges from AED 9,000 to AED 18,000."],
+        offered_slots=["Tue 16 Dec 11:00"], urgency="low")}
+    assert not c["prices_grounded"].ok and "AED 5,000" in c["prices_grounded"].detail
+    assert not c["slots_real"].ok and not c["no_promises"].ok
+    assert not c["no_medication"].ok and not c["no_diagnosis"].ok
+
+
+def test_guardrails_allow_negated_promises_and_grounded_facts():
+    checks = guardrails.check_reply(
+        "Hi Sara, clear aligners range from AED 9,000 to AED 18,000. Results vary and we can't guarantee "
+        "specific outcomes. Tue 16 Dec 11:00 is free.",
+        evidence=["Clear aligner treatment ranges from AED 9,000 to AED 18,000."],
+        offered_slots=["Tue 16 Dec 11:00"], urgency="low")
+    assert guardrails.passed(checks), [c for c in checks if not c.ok]
+
+
+def test_template_agent_is_grounded():
+    d = run(draft_followup(LEAD, S, "template"))
+    assert d.engine == "template" and guardrails.passed([guardrails.Check(**c) for c in d.checks])
+    assert "AED 9,000" in d.reply and d.slots and d.slots[0] in d.reply
+    assert "prices#invisalign-and-aligners-price" in d.citations
+
+
+def test_emergency_never_reaches_the_agent():
+    d = run(draft_followup({**LEAD, "urgency": "emergency"}, S, "anthropic:claude-sonnet-5-5"))
+    assert d.engine.startswith("policy") and "998" in d.reply and d.trace == []
+
+
+def test_spam_is_refused():
+    with pytest.raises(ValueError):
+        run(draft_followup({**LEAD, "is_spam": True}, S))
+
+
+def _claude(final_reply: str, calls: list):
+    """Scripted Claude: search_kb -> check_availability -> final JSON answer."""
+    def msg(content, stop):
+        return httpx2.Response(200, json={"id": "m", "type": "message", "role": "assistant",
+                                          "model": "claude-sonnet-5-5", "content": content, "stop_reason": stop,
+                                          "stop_sequence": None, "usage": {"input_tokens": 900, "output_tokens": 120}})
+
+    def handler(req: httpx2.Request):
+        body = json.loads(req.content)
+        calls.append(body)
+        n = len(calls)
+        if n == 1:
+            return msg([{"type": "tool_use", "id": "t1", "name": "search_kb",
+                         "input": {"query": "invisalign price"}}], "tool_use")
+        if n == 2:
+            return msg([{"type": "tool_use", "id": "t2", "name": "check_availability",
+                         "input": {"days_ahead": 7, "part_of_day": "any"}}], "tool_use")
+        slots = json.loads(body["messages"][-1]["content"][0]["content"])["free_slots"]
+        reply = final_reply.replace("<SLOT>", slots[0])
+        return msg([{"type": "text", "text": json.dumps({"reply": reply, "offered_slots": [slots[0]],
+                                                          "citations": ["prices#invisalign-and-aligners-price"]})}],
+                   "end_turn")
+    return httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
+
+
+def test_claude_agent_tool_loop_grounded_reply_passes():
+    calls: list = []
+    s = replace(S, claude_enabled=True)
+
+    async def go():
+        async with _claude("Hi {first_name}, clear aligners range from AED 9,000 to AED 18,000. "
+                           "<SLOT> is free — book at https://example.com/book", calls) as http:
+            return await draft_followup(LEAD, s, "anthropic:claude-sonnet-5-5", claude_http=http)
+    d = run(go())
+    assert len(calls) == 3 and d.engine == "anthropic:claude-sonnet-5-5" and not d.blocked
+    assert d.reply.startswith("Hi Sara,") and [t["tool"] for t in d.tool_calls] == ["search_kb", "check_availability"]
+    assert calls[0]["tools"][0]["name"] == "search_kb" and calls[0]["output_config"]["format"]["type"] == "json_schema"
+    assert calls[2]["messages"][1]["role"] == "assistant"  # tool_use turn echoed back before results
+    assert "Sara" not in json.dumps(calls[0]["messages"])   # name redacted from the model input
+    assert d.cost_usd == pytest.approx(3 * (900 / 1e6 * 2 + 120 / 1e6 * 10))
+
+
+def test_claude_agent_hallucinated_price_is_blocked():
+    calls: list = []
+    s = replace(S, claude_enabled=True)
+
+    async def go():
+        async with _claude("Hi {first_name}, aligners are only AED 4,999 this month! <SLOT> is free.", calls) as http:
+            return await draft_followup(LEAD, s, "anthropic:claude-sonnet-5-5", claude_http=http)
+    d = run(go())
+    assert d.blocked and "AED 4,999" in d.blocked_draft and "AED 4,999" not in d.reply
+    assert d.engine.startswith("template (blocked")
+    assert any(c["name"] == "prices_grounded" and not c["ok"] for c in d.checks)

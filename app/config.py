@@ -39,6 +39,7 @@ class Settings:
     router_primary: str = ""          # empty = Gemini if a key is set, else Claude Haiku
     router_escalate: str = "anthropic:claude-sonnet-5-5"
     router_min_confidence: int = 70
+    agent_engine: str = ""            # template | anthropic:<model>; empty = Claude Sonnet if enabled, else template
     webhook_secret: str = ""
     slack_webhook_url: str = ""
     db_path: Path = Path(__file__).resolve().parent.parent / "data" / "leads.db"
@@ -116,6 +117,7 @@ def load_settings() -> Settings:
         router_primary=os.getenv("ROUTER_PRIMARY", "").strip(),
         router_escalate=os.getenv("ROUTER_ESCALATE", base.router_escalate).strip(),
         router_min_confidence=int(_float("ROUTER_MIN_CONFIDENCE", base.router_min_confidence)),
+        agent_engine=os.getenv("AGENT_ENGINE", "").strip(),
         webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
         slack_webhook_url=os.getenv("SLACK_WEBHOOK_URL", "").strip(),
         db_path=Path(os.getenv("DB_PATH", str(base.db_path))),
