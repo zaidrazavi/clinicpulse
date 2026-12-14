@@ -202,11 +202,13 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--gate", action="store_true", help="fail if thresholds.json is not met")
     ap.add_argument("--tag", default="", help="only rows with this tag")
+    ap.add_argument("--set", default="golden", choices=["golden", "holdout"],
+                    help="holdout = 48 cases written before the rules were tuned, never used for tuning")
     args = ap.parse_args(argv)
 
     base = load_settings()
     s = replace(base, clinic=Settings().clinic)  # labels assume the default clinic's service list
-    rows = load_golden()
+    rows = load_golden(ROOT / f"{args.set}.jsonl")
     if args.tag:
         rows = [r for r in rows if args.tag in r.get("tags", [])]
     if args.limit:
@@ -226,7 +228,7 @@ async def main(argv: list[str] | None = None) -> int:
         m = score(rows, preds)
         fails = failures(rows, preds)
         results[engine] = {"metrics": m}
-        safe = engine.replace(":", "_").replace("/", "_")
+        safe = engine.replace(":", "_").replace("/", "_") + ("" if args.set == "golden" else f".{args.set}")
         (RESULTS / f"{safe}.json").write_text(json.dumps(
             {"engine": engine, "golden_rows": len(rows), "metrics": m, "failures": fails,
              "predictions": preds}, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -240,8 +242,8 @@ async def main(argv: list[str] | None = None) -> int:
 
     md = summary_markdown(results)
     if not (args.limit or args.tag):
-        (RESULTS / "summary.md").write_text(
-            f"Golden set: {len(rows)} labelled enquiries (evals/golden.jsonl)\n\n{md}\n", encoding="utf-8")
+        (RESULTS / f"summary.{args.set}.md").write_text(
+            f"{args.set} set: {len(rows)} labelled enquiries (evals/{args.set}.jsonl)\n\n{md}\n", encoding="utf-8")
     print("\n" + md)
     return exit_code
 
