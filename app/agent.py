@@ -123,13 +123,16 @@ def _template(lead: dict, s: Settings, tools: _Tools) -> str:
 
     lines = [f"Hi {_first_name(lead['name'])}, thank you for contacting {s.clinic.name}."]
     asks_price = bool(_PRICE_Q.search(msg))
-    order = list(tools.evidence)
-    if asks_price:  # the treatment's own price section first, then anything else retrieved
-        order.sort(key=lambda cid: (not cid.startswith("prices#"), cid != _price_chunk(treatment)))
+    own_price = _price_chunk(treatment)
+    retrieved = list(tools.evidence)
+    prices = [c for c in retrieved if c.startswith("prices#")]
+    # At most one price section: the patient's own treatment, else the best price hit. Then other facts.
+    order = ([own_price] if own_price in prices else prices[:1]) if asks_price else []
+    order += [c for c in retrieved if not c.startswith("prices#")]
     facts = []
     for cid in order:
         chunk = kb.get(cid)
-        if chunk and (asks_price or not cid.startswith("prices#")):
+        if chunk:
             first = re.split(r"(?<=[.!?])\s", chunk.text)[0]
             if first not in facts and len(facts) < 2:
                 facts.append(first)

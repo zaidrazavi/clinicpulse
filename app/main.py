@@ -28,6 +28,7 @@ from .db import ROLES, STATUSES, Store
 from .events import Broadcaster
 from .notify import slack_alert
 from .seed import seed_demo
+from .agent import default_agent_engine, draft_followup
 from .triage import Enquiry, default_engine, triage
 from .webhooks import parse_payload
 
@@ -272,7 +273,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lead = store(request).get_lead(lead_id)
         if not lead:
             raise HTTPException(404, "Lead not found.")
-        return {**lead, "events": store(request).lead_events(lead_id)}
+        st = store(request)
+        return {**lead, "events": st.lead_events(lead_id), "llm_calls": st.llm_calls(lead_id),
+                "agent_draft": st.get_agent_draft(lead_id)}
+
+    @app.post("/api/leads/{lead_id}/agent-draft")
+    async def agent_draft(lead_id: int, request: Request, user: dict = Depends(auth.current_user)):
+        st = store(request)
+        lead = st.get_lead(lead_id)
+        if not lead:
+            raise HTTPException(404, "Lead not found.")
+        if lead["is_spam"]:
+            raise HTTPException(422, "Spam leads don't get a follow-up.")
+        rate_limit(request, f"agent:{user['id']}", 12)
+        d = await draft_followup(lead, effective(request))
+        st.add_llm_calls(lead_id, d.trace)
+        saved = st.save_agent_draft(lead_id, {k: v for k, v in d.as_dict().items() if k != "trace"})
+        n_ok = sum(c["ok"] for c in d.checks)
+        ev = st.add_event(lead_id, user["id"], "agent_draft",
+                          f"AI follow-up drafted ({d.engine}) · {n_ok}/{len(d.checks)} safety checks passed"
+                          + (" · model draft blocked" if d.blocked else ""))
+        bus(request).publish("lead.event", ev)
+        return {**saved, "llm_calls": st.llm_calls(lead_id)}
+
+    @app.get("/api/ai/usage")
+    async def ai_usage(request: Request, user: dict = Depends(auth.current_user)):
+        return {**store(request).llm_usage(), "triage_engine": default_engine(s),
+                "agent_engine": default_agent_engine(s)}
 
     @app.patch("/api/leads/{lead_id}")
     async def patch_lead(lead_id: int, body: LeadPatch, request: Request, user: dict = Depends(auth.current_user)):

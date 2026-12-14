@@ -72,6 +72,11 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     latency_ms INTEGER NOT NULL, ok INTEGER NOT NULL, error TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_llm_calls_lead ON llm_calls(lead_id);
+CREATE TABLE IF NOT EXISTS agent_drafts (
+    lead_id INTEGER PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    data TEXT NOT NULL
+);
 """
 
 # Columns added after the first release. Existing databases get them via ALTER TABLE on start-up.
@@ -203,14 +208,30 @@ class Store:
                 except sqlite3.IntegrityError:
                     row["ref"] = new_ref()
             lead_id = int(cur.lastrowid)
-            for c in t.trace:
+            self.add_llm_calls(lead_id, t.trace, ts)
+            self.add_event(lead_id, None, "created", f"via {e.source} · triaged by {t.engine}", created_at=ts)
+        return self.get_lead(lead_id)
+
+    def add_llm_calls(self, lead_id: int, trace: list[dict], ts: str | None = None) -> None:
+        ts = ts or now_iso()
+        with self._lock:
+            for c in trace:
                 self._conn.execute(
                     "INSERT INTO llm_calls (lead_id, created_at, step, engine, prompt, tokens_in, tokens_out, "
                     "cost_usd, latency_ms, ok, error) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                     (lead_id, ts, c["step"], c["engine"], c["prompt"], c["tokens_in"], c["tokens_out"],
                      c["cost_usd"], c["latency_ms"], int(c["ok"]), c["error"]))
-            self.add_event(lead_id, None, "created", f"via {e.source} · triaged by {t.engine}", created_at=ts)
-        return self.get_lead(lead_id)
+
+    def save_agent_draft(self, lead_id: int, draft: dict) -> dict:
+        ts = now_iso()
+        self._exec("INSERT INTO agent_drafts(lead_id, created_at, data) VALUES(?,?,?) "
+                   "ON CONFLICT(lead_id) DO UPDATE SET created_at = excluded.created_at, data = excluded.data",
+                   (lead_id, ts, json.dumps(draft, ensure_ascii=False)))
+        return {**draft, "created_at": ts}
+
+    def get_agent_draft(self, lead_id: int) -> dict | None:
+        row = self._one("SELECT created_at, data FROM agent_drafts WHERE lead_id = ?", (lead_id,))
+        return {**json.loads(row["data"]), "created_at": row["created_at"]} if row else None
 
     def llm_calls(self, lead_id: int) -> list[dict]:
         return self._all("SELECT step, engine, prompt, tokens_in, tokens_out, cost_usd, latency_ms, ok, error, "
