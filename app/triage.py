@@ -233,12 +233,13 @@ def _finalise(t: LLMTriage, e: Enquiry, s: Settings) -> LLMTriage:
     return LLMTriage(**data)
 
 
-async def triage(e: Enquiry, s: Settings, client: httpx.AsyncClient | None = None) -> Triage:
+async def triage(e: Enquiry, s: Settings, client: httpx.AsyncClient | None = None,
+                 engine: str | None = None) -> Triage:
     start = time.perf_counter()
     tin = tout = 0
     engine = "rules"
     result: LLMTriage
-    if s.llm_enabled:
+    if s.llm_enabled and engine != "rules":
         own = client is None
         client = client or httpx.AsyncClient()
         try:
