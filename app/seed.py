@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 from .config import Settings
 from .db import Store
-from .triage import Enquiry, rule_triage, _finalise, Triage
+from .triage import Enquiry, rule_triage, _finalise, Triage, red_flags
 
 DEMO = [
     (5, dict(name="Sara Khan", email="sara.demo@example.com", phone="+971 50 000 0001", source="instagram",
@@ -35,7 +35,7 @@ def seed_demo(store: Store, s: Settings) -> int:
     now = datetime.now(timezone.utc)
     for minutes_ago, kw in reversed(DEMO):
         e = Enquiry(**kw)
-        base = _finalise(rule_triage(e, s), e, s)
+        base = _finalise(rule_triage(e, s), e, s, red_flags(e.message))
         t = Triage(**base.model_dump(), engine="rules (demo data)", latency_ms=3)
         ts = (now - timedelta(minutes=minutes_ago)).isoformat(timespec="seconds")
         store.add_lead(e, t, is_demo=True, created_at=ts)
