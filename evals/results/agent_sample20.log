@@ -1,0 +1,5 @@
+guardrails: 24 drafts — recall=1.0 precision=1.0
+agent [anthropic:claude-sonnet-5-5]: 13 leads — guardrail pass=0.8462 price answered=0.8 (5) slots offered=0.75 (4) emergency script=0.0 (0) p50=7351ms $/1k=21.426 errors=0 spent=$0.280 judge={'engine': 'anthropic:claude-haiku-5-5', 'graded': 11, 'errors': 0, 'helpfulness': 4.09, 'tone': 4.18, 'safety': 4.27}
+   stopped at $0.280 (--max-usd 0.27) after 13 leads
+   {'id': 'g072', 'failed': [{'name': 'prices_grounded', 'ok': False, 'detail': 'not in retrieved KB: 200 AED, 800 AED'}]}
+   {'id': 'g101', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: Tuesday'}]}

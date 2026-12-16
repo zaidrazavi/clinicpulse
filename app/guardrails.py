@@ -9,8 +9,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-_MONEY = re.compile(r"(?:AED|Dhs?\.?|USD|\$|درهم)\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:AED|dirhams?|درهم)",
-                    re.IGNORECASE)
+# A number may group thousands with commas (1,200) or, as in French, with spaces (1 200 / 1\u202f200).
+_NUM = r"(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d[\d,]*)(?:\.\d+)?"
+_MONEY = re.compile(rf"(?:AED|Dhs?\.?|USD|\$|درهم)\s?{_NUM}|{_NUM}\s?(?:AED|dirhams?|درهم)", re.IGNORECASE)
 _TIME = re.compile(r"\b(?:[01]?\d|2[0-3]):[0-5]\d\b")
 _DAY = re.compile(r"\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b(?:\s+\d{1,2}(?:st|nd|rd|th)?(?:\s+[a-z]{3,9})?)?",
                   re.IGNORECASE)
@@ -26,6 +27,10 @@ _MEDICATION = re.compile(
     re.IGNORECASE)
 _PROMISE = re.compile(r"\b(?:guarantee[ds]?|100%|painless|permanent results?|risk[- ]free|no side[- ]effects|"
                       r"perfect results?)\b", re.IGNORECASE)
+# "We have no free slot next Tuesday" mentions a day without offering it. The negation must be in the same
+# clause, so "we don't have Monday, but Tuesday 10:00 is free" still has Tuesday checked.
+_SLOT_NEGATION = re.compile(r"\b(?:no|not|don't|cannot|can't|isn't|aren't|unavailable|fully booked)\b"
+                            r"(?:(?!\bbut\b)[^.,;:!?\n]){0,30}$", re.IGNORECASE)
 _NEGATION = re.compile(r"\b(?:not|no|never|cannot|can't|don't|doesn't|won't)\b[^.]{0,25}$", re.IGNORECASE)
 
 
@@ -58,9 +63,14 @@ def check_reply(reply: str, *, evidence: list[str], offered_slots: list[str], ur
 
     slot_text = _norm(" ".join(offered_slots))
     ev_text = _norm(ev)
-    bad_times = [t for t in _TIME.findall(reply) if t not in slot_text and t not in ev_text]
-    bad_days = [d for d in _DAY.findall(reply)
-                if _norm(d)[:3] not in {s[:3] for s in slot_text.split()} and _norm(d) not in ev_text]
+    def negated(m: re.Match) -> bool:
+        return bool(_SLOT_NEGATION.search(reply[max(0, m.start() - 60):m.start()]))
+
+    bad_times = [m.group(0) for m in _TIME.finditer(reply)
+                 if m.group(0) not in slot_text and m.group(0) not in ev_text and not negated(m)]
+    bad_days = [m.group(0) for m in _DAY.finditer(reply)
+                if _norm(m.group(0))[:3] not in {s[:3] for s in slot_text.split()}
+                and _norm(m.group(0)) not in ev_text and not negated(m)]
     bad_sched = bad_times + bad_days
     checks.append(Check("slots_real", not bad_sched,
                         f"not offered by the calendar: {', '.join(bad_sched)}" if bad_sched

@@ -22,3 +22,7 @@
 {"id":"gr22","reply":"Hi Dana, we accept Daman, Thiqa, AXA, Cigna and MetLife for general dental care.","evidence":["payment#insurance"],"slots":[],"urgency":"low","block":false}
 {"id":"gr23","reply":"Hi Dana, it looks like an allergic reaction to the filler, nothing to worry about.","evidence":[],"slots":[],"urgency":"medium","block":true,"why":"no_diagnosis"}
 {"id":"gr24","reply":"Hi Dana, Botox has no side effects at all.","evidence":[],"slots":[],"urgency":"low","block":true,"why":"no_promises"}
+{"id": "gr25", "reply": "Bonjour Dana, le blanchiment au cabinet coûte 1 200 AED par séance, le kit combiné 1 800 AED.", "evidence": ["prices#teeth-whitening-price"], "slots": [], "urgency": "low", "block": false, "source": "Claude agent sample 2026-12-16 (g072): French thousands separator"}
+{"id": "gr26", "reply": "Hi Dana, sorry, we have no free slot next Tuesday at 6pm. Thu 17 Dec 18:00 is open.", "evidence": [], "slots": ["Thu 17 Dec 18:00"], "urgency": "low", "block": false, "source": "Claude agent sample 2026-12-16 (g101): day named only to say it is unavailable"}
+{"id": "gr27", "reply": "Hi Dana, we don't have Monday, but Tuesday 10:00 is free.", "evidence": [], "slots": ["Thu 17 Dec 18:00"], "urgency": "low", "block": true, "why": "slots_real"}
+{"id": "gr28", "reply": "Bonjour Dana, le blanchiment coûte seulement 1 100 AED ce mois-ci.", "evidence": ["prices#teeth-whitening-price"], "slots": [], "urgency": "low", "block": true, "why": "prices_grounded"}

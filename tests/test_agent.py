@@ -113,6 +113,34 @@ def test_claude_agent_tool_loop_grounded_reply_passes():
     assert d.cost_usd == pytest.approx(3 * (900 / 1e6 * 2 + 120 / 1e6 * 10))
 
 
+def test_claude_agent_last_turn_forces_an_answer():
+    """A model that keeps searching gets its tools switched off on the final turn, then must answer."""
+    from app.agent import MAX_TURNS
+    calls: list = []
+
+    def handler(req: httpx2.Request):
+        body = json.loads(req.content)
+        calls.append(body)
+        if body.get("tool_choice", {}).get("type") != "none":
+            content, stop = [{"type": "tool_use", "id": f"t{len(calls)}", "name": "search_kb",
+                              "input": {"query": "invisalign price"}}], "tool_use"
+        else:
+            content, stop = [{"type": "text", "text": json.dumps({
+                "reply": "Hi {first_name}, clear aligners range from AED 9,000 to AED 18,000.",
+                "offered_slots": [], "citations": ["prices#invisalign-and-aligners-price"]})}], "end_turn"
+        return httpx2.Response(200, json={"id": "m", "type": "message", "role": "assistant",
+                                          "model": "claude-sonnet-5-5", "content": content, "stop_reason": stop,
+                                          "stop_sequence": None, "usage": {"input_tokens": 10, "output_tokens": 5}})
+
+    async def go():
+        async with httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http:
+            return await draft_followup(LEAD, replace(S, claude_enabled=True), "anthropic:claude-sonnet-5-5",
+                                        claude_http=http)
+    d = run(go())
+    assert len(calls) == MAX_TURNS and d.engine == "anthropic:claude-sonnet-5-5" and not d.blocked
+    assert all("tool_choice" not in c for c in calls[:-1]) and calls[-1]["tool_choice"] == {"type": "none"}
+
+
 def test_claude_agent_hallucinated_price_is_blocked():
     calls: list = []
     s = replace(S, claude_enabled=True)

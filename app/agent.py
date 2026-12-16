@@ -156,11 +156,14 @@ async def _claude_loop(lead: dict, s: Settings, model: str, tools: _Tools, http_
     schema = {"type": "object", "additionalProperties": False, "required": ["reply", "citations", "offered_slots"],
               "properties": {"reply": {"type": "string"}, "citations": {"type": "array", "items": {"type": "string"}},
                              "offered_slots": {"type": "array", "items": {"type": "string"}}}}
-    for _ in range(MAX_TURNS):
+    for turn in range(MAX_TURNS):
+        # Last turn: tools off, so the model must answer from what it has already retrieved instead of
+        # searching again. (The Dec 2026 sample hit the turn limit on 5/20 leads before this.)
+        extra = {"tool_choice": {"type": "none"}} if turn == MAX_TURNS - 1 else {}
         try:
             resp = await client.messages.create(
                 model=model, max_tokens=4096, system=system, tools=TOOLS, messages=messages,
-                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}})
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}}, **extra)
         except anthropic.APIStatusError as err:
             raise llm.LLMError(f"anthropic:{model} HTTP {err.status_code}: {str(err.message)[:160]}") from err
         except anthropic.APIConnectionError as err:
