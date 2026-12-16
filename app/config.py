@@ -39,6 +39,7 @@ class Settings:
     router_primary: str = ""          # empty = Gemini if a key is set, else Claude Haiku
     router_escalate: str = "anthropic:claude-sonnet-5-5"
     router_min_confidence: int = 70
+    router_escalate_on_urgency: bool = False  # also escalate red flags / high / emergency (costly, see evals)
     agent_engine: str = ""            # template | anthropic:<model>; empty = Claude Sonnet if enabled, else template
     webhook_secret: str = ""
     slack_webhook_url: str = ""
@@ -117,6 +118,7 @@ def load_settings() -> Settings:
         router_primary=os.getenv("ROUTER_PRIMARY", "").strip(),
         router_escalate=os.getenv("ROUTER_ESCALATE", base.router_escalate).strip(),
         router_min_confidence=int(_float("ROUTER_MIN_CONFIDENCE", base.router_min_confidence)),
+        router_escalate_on_urgency=os.getenv("ROUTER_ESCALATE_ON_URGENCY", "").lower() in {"1", "true", "yes"},
         agent_engine=os.getenv("AGENT_ENGINE", "").strip(),
         webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
         slack_webhook_url=os.getenv("SLACK_WEBHOOK_URL", "").strip(),

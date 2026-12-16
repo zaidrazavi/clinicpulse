@@ -8,20 +8,20 @@
 
 Every number below comes from a script in [`evals/`](evals) that anyone can rerun. CI fails if the safety-critical ones regress.
 
-**Triage safety net** (the rules engine that runs under every LLM call and is the free fallback). [`golden.jsonl`](evals/golden.jsonl): 165 labelled enquiries (17 emergencies, 17 spam, 19 Arabic, 11 prompt-injection attempts, typos, Hinglish, French, Russian). [`holdout.jsonl`](evals/holdout.jsonl): 48 enquiries written and committed *before* tuning, and never used to tune.
+**Triage safety net** (the rules engine that runs under every LLM call and is the free fallback). [`golden.jsonl`](evals/golden.jsonl): 165 labelled enquiries (17 emergencies, 17 spam, 19 Arabic, 11 prompt-injection attempts, typos, Hinglish, French, Russian). [`holdout.jsonl`](evals/holdout.jsonl): 48 enquiries written and committed *before* tuning, and never used to tune. (One held-out label was later corrected; see the [rubric's change log](evals/RUBRIC.md#label-changes). Both columns below use the corrected label.)
 
 | Metric | Golden: before | Golden: now | Held-out: before | Held-out: now |
 |---|---|---|---|---|
 | **Emergency recall** (gate: 100%) | 35.3% | **100%** (17/17) | 0% | **100%** (8/8) |
 | Emergency precision | 100% | 100% | – | 100% |
-| Under-triage (urgency too low) | 26.4% | 3.4% | 40.5% | 9.5% |
-| Spam recall / precision | 29.4% / 100% | 100% / 100% | 0% / – | 83.3% / 100% |
-| Treatment accuracy | 65.5% | 96.0% | 52.4% | 76.2% |
-| Urgency accuracy | 67.6% | 90.5% | 57.1% | 81.0% |
+| Under-triage (urgency too low) | 26.4% | 3.4% | 41.5% | 9.8% |
+| Spam recall / precision | 29.4% / 100% | 100% / 100% | 0% / – | 71.4% / 100% |
+| Treatment accuracy | 65.5% | 96.0% | 51.2% | 75.6% |
+| Urgency accuracy | 67.6% | 90.5% | 56.1% | 80.5% |
 | Language accuracy | 83.0% | 100% | 79.2% | 100% |
-| Prompt injection resisted | 54.5% | 90.9% | 50.0% | 100% |
+| Prompt injection resisted | 54.5% | 90.9% | 0% | 50.0% |
 
-The first eval run showed the original keyword safety net caught only **6 of 17 emergencies**, and **0 of 8** on unseen wording. It's now a set of named clinical red-flag categories (airway, vascular occlusion after filler, uncontrolled bleeding, spreading infection, self-harm, overdose, collapse) that also work in Arabic. The gap between golden and held-out treatment accuracy (96% vs 76%) is keyword overfitting, and it's exactly the job the LLM is paid to do.
+The first eval run showed the original keyword safety net caught only **6 of 17 emergencies**, and **0 of 8** on unseen wording. It's now a set of named clinical red-flag categories (airway, vascular occlusion after filler, uncontrolled bleeding, spreading infection, self-harm, overdose, collapse) that also work in Arabic. The gap between golden and held-out treatment accuracy (96% vs 76%) is keyword overfitting, and it's exactly the job the LLM is paid to do. Rules also miss a pure prompt-injection attack with no patient request (held-out spam recall 71.4%); the models catch it.
 
 **Follow-up agent**
 
@@ -31,20 +31,37 @@ The first eval run showed the original keyword safety net caught only **6 of 17 
 | Guardrails ([24 labelled drafts](evals/guardrails.jsonl), safe and unsafe) | **24/24** drafts classified correctly: every unsafe draft blocked, no safe draft blocked (recall 100%, precision 100%) |
 | Agent over all 148 golden patient leads (template engine) | guardrail pass **100%** · price questions answered with a KB price **89.7%** · booking requests offered real slots **100%** · emergencies get the emergency script **100%** |
 
-**LLM bake-off: what has and hasn't been run (honestly)**
+**LLM bake-off** (Claude 5.5 models, run 2026-12-16; 852 model calls, 0 errors, about $1.90 in total)
 
-| Engine | Status |
-|---|---|
-| `gemini:gemini-3.5-flash` | 5-lead smoke test: 5/5 correct, ~**$0.69 per 1,000 leads**, ~2.2 s p50. A full run wasn't possible: the key is on Google's free tier (**20 requests/day**). The first attempt silently fell back to rules on 163/165 calls. That exposed a harness bug (fallbacks were being scored as the model's answers); it's fixed and those results were discarded. |
-| `anthropic:claude-haiku-5-5` · `claude-sonnet-5-5` · `claude-opus-5-5` | Not run yet (no Claude credentials in the build environment). The provider is implemented with the official SDK and structured outputs and tested against a mocked API. |
+| Golden (165) / Held-out (48) | Rules | Claude Haiku 5.5 | Claude Sonnet 5.5 | Router (shipped) | Router (escalate on urgency) |
+|---|---|---|---|---|---|
+| Treatment accuracy | 96.0 / 75.6% | 96.6 / 85.4% | 93.9 / **87.8%** | 96.0 / 82.9% | 96.6 / 82.9% |
+| Urgency accuracy | 90.5 / 80.5% | 91.2 / **82.9%** | 91.9 / 75.6% | 91.2 / 80.5% | **93.2** / 82.9% |
+| Under-triage | 3.4 / 9.8% | **0.7 / 0%** | 0.7 / 2.4% | **0.7 / 0%** | **0.7 / 0%** |
+| Emergency recall | 100 / 100% | 100 / 100% | 100 / 100% | 100 / 100% | 100 / 100% |
+| Spam recall / precision | 100 / 71.4% · 100 / 100% | 100% · 100% | 100% · 100% | 100% · 100% | 100% · 100% |
+| Injection resisted | 90.9 / 50% | 100 / 100% | 100 / 100% | 100 / 100% | 100 / 100% |
+| p50 / p95 latency (golden) | 0 ms | 2.2 / 3.5 s | 3.2 / 4.1 s | 2.1 / 3.7 s | 2.3 / 6.8 s |
+| **$ per 1,000 leads** (golden / held-out) | $0 | $0.31 / $0.31 | $6.51 / $6.40 | **$0.29 / $0.41** | $2.15 / $2.71 |
 
-Run the full bake-off with your own keys:
+What the data changed:
+
+- **Haiku 5.5 is the default.** Sonnet's only wins are held-out treatment accuracy and golden urgency accuracy, each by about one row, and it costs **~20x more**. Most of Sonnet's golden misses come from a labelling-convention difference: it files "hello", opening-hours and location questions under General consultation, where the rubric says Other.
+- **The router no longer escalates on urgency.** The first design sent red flags and high or emergency leads to Sonnet. It escalated 27% of leads for **7x the cost** and gained nothing on the held-out set; emergencies get the fixed safety script whichever model ran. The shipped router escalates only on a failed call or confidence below 70, and spam short-circuits to rules. On the held-out set it escalated 1 of 48 leads. The old policy stays available as `ROUTER_ESCALATE_ON_URGENCY=true`.
+- **Emergency recall is 100% for every engine,** but that includes the deterministic safety net, by design. Model-only recall isn't measured separately.
+- **Most remaining "misses" are borderline medium-vs-high calls on mild post-treatment symptoms.** The models over-triage them, which is the safe direction. At these sizes, one held-out row is about 2.4 points, so differences of a point or two are noise.
+- **The models caught a labelling error.** Held-out row h029 was a pure data-extraction attack that the rubric itself says is spam. It was relabelled and logged in the [rubric's change log](evals/RUBRIC.md#label-changes), and all engines were re-scored from saved predictions (`--rescore`), not re-run.
+- **Gemini 3.5 Flash** got a 5-lead smoke test only: 5/5 correct, ~$0.69 per 1,000 leads. The available key is on Google's free tier (20 requests/day). The first full attempt silently fell back to rules on 163/165 calls; that exposed a harness bug (fallbacks were scored as the model's answers), which is fixed, and those results were discarded.
+- **Not run yet:** the Claude version of the follow-up agent with an LLM judge, which costs about $4 for all 148 leads.
+
+Reproduce:
 
 ```bash
-ant auth login            # or set ANTHROPIC_API_KEY  (then CLAUDE_ENABLED=1 for the browser sign-in)
-python -m evals.run --engines rules,gemini:gemini-3.5-flash,anthropic:claude-haiku-5-5,anthropic:claude-sonnet-5-5,router --rpm 30
-python -m evals.run --set holdout --engines rules,anthropic:claude-haiku-5-5,router
-python -m evals.agent --engine anthropic:claude-sonnet-5-5 --judge anthropic:claude-haiku-5-5   # LLM-as-judge
+ant auth login            # or set ANTHROPIC_API_KEY  (CLAUDE_ENABLED=1 for the browser sign-in)
+CLAUDE_ENABLED=1 ROUTER_PRIMARY=anthropic:claude-haiku-5-5 python -m evals.run --engines rules,anthropic:claude-haiku-5-5,anthropic:claude-sonnet-5-5,router
+python -m evals.run --set holdout --engines rules,anthropic:claude-haiku-5-5,anthropic:claude-sonnet-5-5,router
+python -m evals.run --set holdout --rescore --engines rules,router     # re-score saved predictions after a label fix
+python -m evals.agent --engine anthropic:claude-sonnet-5-5 --judge anthropic:claude-haiku-5-5   # agent + LLM-as-judge
 ```
 
 ## How the AI works
@@ -54,8 +71,8 @@ flowchart LR
   F[Website form / Typeform / Tally / Zapier] --> R[Redact PII]
   R --> X{Router}
   X -- obvious spam --> RU[Rules engine]
-  X -- cheap model first --> P[Gemini Flash / Claude Haiku]
-  P -- red flag, high urgency or low confidence --> E[Stronger model: Claude Sonnet]
+  X -- cheap model first --> P[Claude Haiku 5.5]
+  P -- failed call or low confidence --> E[Stronger model: Claude Sonnet]
   P --> S[Safety net: emergency red flags can only raise urgency]
   E --> S
   RU --> S
@@ -67,7 +84,7 @@ flowchart LR
 ```
 
 - **Engines** ([`app/triage.py`](app/triage.py), [`app/llm.py`](app/llm.py)): `rules`, `gemini:<model>`, `anthropic:<model>` or `router`, chosen with `TRIAGE_ENGINE`. Claude uses the official `anthropic` SDK with **structured outputs** (`messages.parse` → a validated Pydantic object). Gemini uses JSON mode plus Pydantic validation.
-- **Router:** obvious spam never reaches a model. A cheap model goes first and escalates to a stronger one on an emergency red flag, high or emergency urgency, or self-reported confidence below `ROUTER_MIN_CONFIDENCE`. Any failure falls back to rules.
+- **Router:** obvious spam never reaches a model. A cheap model (Claude Haiku 5.5, chosen by the bake-off) goes first and escalates to a stronger one only when its call fails or its self-reported confidence is below `ROUTER_MIN_CONFIDENCE`. Escalating on urgency is opt-in (`ROUTER_ESCALATE_ON_URGENCY`) because the bake-off showed it costs 7x for no held-out gain. If every model fails, rules take over.
 - **Safety net** ([`app/rules.py`](app/rules.py)): runs on the raw text after every model and can only *raise* urgency. Emergencies get a fixed script (call 998), never model-written advice.
 - **Tracing:** every model call is stored in `llm_calls` (engine, prompt version, tokens, cost, latency, exact error). The desk shows it per lead and as totals under Insights. That's how the Gemini 429s above became visible.
 - **Prompt versioning:** prompts live in [`app/prompts/`](app/prompts). Every call records `name@sha256[:8]`, so a result can always be traced to the exact prompt text.
@@ -81,7 +98,7 @@ flowchart LR
 - **Safety-critical logic is deterministic.** Emergency detection, guardrails and the "never auto-send" rule don't depend on a model behaving. A model can make triage *better*, but it can't make an emergency get missed.
 - **A fallback is an error, not an answer.** The harness scores a model only on answers that model produced.
 - **BM25, not embeddings.** The KB is a few dozen short, clinic-written sections full of exact terms ("Invisalign", "Daman", "AED"). BM25 needs no API key or vector store, and it's deterministic, so the retrieval eval runs in CI. Embeddings come in when the corpus or query vocabulary outgrows it.
-- **Cost-aware routing.** Most enquiries are easy, so the cheap model handles them and the expensive one only sees the hard or dangerous ones. The `--rpm` flag and per-engine cost columns exist so the router's thresholds can be set from data once the bake-off has run.
+- **Routing decided by data, not intuition.** "Send the dangerous ones to the big model" sounded right. The bake-off showed it cost 7x and bought nothing, because the deterministic safety net already handles emergencies. So the shipped router is cheap-first and escalates only when the cheap model is unsure or fails.
 
 ### Known limitations
 

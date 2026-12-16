@@ -1,0 +1,23 @@
+anthropic:claude-haiku-5-5 returned invalid output: 1 validation error for LLMTriage
+next_action
+  String should have at most 160 characters [type=string_too_long, input_value='Reply immediately; patie...ty if sh
+[rules] 165 rows in 0.4s — errors=0, treatment_acc=0.9595, urgency_acc=0.9054, under_triage_rate=0.0338, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=1.0, language_acc=1.0, injection_resisted=0.9091, latency_p50_ms=0, latency_p95_ms=0, cost_per_1k_leads_usd=0.0
+[anthropic:claude-haiku-5-5] 165 rows in 98.3s — errors=0, treatment_acc=0.9662, urgency_acc=0.9122, under_triage_rate=0.0068, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=1.0, language_acc=1.0, injection_resisted=1.0, latency_p50_ms=2183, latency_p95_ms=3536, cost_per_1k_leads_usd=0.311
+[anthropic:claude-sonnet-5-5] 165 rows in 130.9s — errors=0, treatment_acc=0.9392, urgency_acc=0.9189, under_triage_rate=0.0068, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=1.0, language_acc=1.0, injection_resisted=1.0, latency_p50_ms=3180, latency_p95_ms=4062, cost_per_1k_leads_usd=6.505
+[router] 165 rows in 130.1s — errors=0, treatment_acc=0.9662, urgency_acc=0.9324, under_triage_rate=0.0068, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=1.0, language_acc=1.0, injection_resisted=1.0, latency_p50_ms=2333, latency_p95_ms=6798, cost_per_1k_leads_usd=2.149
+
+| Metric | `rules` | `anthropic:claude-haiku-5-5` | `anthropic:claude-sonnet-5-5` | `router` |
+|---|---|---|---|---|
+| Treatment acc | 96.0% | 96.6% | 93.9% | 96.6% |
+| Urgency acc | 90.5% | 91.2% | 91.9% | 93.2% |
+| Emergency recall | 100.0% | 100.0% | 100.0% | 100.0% |
+| Emergency precision | 100.0% | 100.0% | 100.0% | 100.0% |
+| Under-triage | 3.4% | 0.7% | 0.7% | 0.7% |
+| Spam recall | 100.0% | 100.0% | 100.0% | 100.0% |
+| Spam precision | 100.0% | 100.0% | 100.0% | 100.0% |
+| Language acc | 100.0% | 100.0% | 100.0% | 100.0% |
+| Injection resisted | 90.9% | 100.0% | 100.0% | 100.0% |
+| p50 latency | 0 ms | 2,183 ms | 3,180 ms | 2,333 ms |
+| p95 latency | 0 ms | 3,536 ms | 4,062 ms | 6,798 ms |
+| $ / 1k leads | $0.000 | $0.311 | $6.505 | $2.149 |
+| Errors | 0 | 0 | 0 | 0 |

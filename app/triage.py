@@ -181,10 +181,13 @@ async def _route(e: Enquiry, s: Settings, client: httpx.AsyncClient, trace: list
     if first is None:
         reasons.append("primary failed")
     else:
-        if flags:
-            reasons.append("red flag: " + ", ".join(flags))
-        if first.urgency in ("high", "emergency"):
-            reasons.append(f"urgency {first.urgency}")
+        # Off by default: the Dec 2026 bake-off showed escalating high/emergency leads to Sonnet cost 7x
+        # Haiku with no held-out gain, and emergencies get the fixed safety script whichever model ran.
+        if s.router_escalate_on_urgency:
+            if flags:
+                reasons.append("red flag: " + ", ".join(flags))
+            if first.urgency in ("high", "emergency"):
+                reasons.append(f"urgency {first.urgency}")
         if first.confidence < s.router_min_confidence:
             reasons.append(f"confidence {first.confidence}")
     if reasons and ready_escalate:

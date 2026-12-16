@@ -80,7 +80,7 @@ async def test_router_easy_lead_stays_on_cheap_model():
 
 @pytest.mark.anyio
 async def test_router_escalates_red_flags_and_low_confidence():
-    s = replace(S, gemini_api_key="k", claude_enabled=True)
+    s = replace(S, gemini_api_key="k", claude_enabled=True, router_escalate_on_urgency=True)
     g: list = []
     c: list = []
     sure = {**GOOD, "treatment": "General consultation", "urgency": "high"}
@@ -98,6 +98,19 @@ async def test_router_escalates_red_flags_and_low_confidence():
         t = await triage(Enquiry(name="A", message="aligners or veneers, not sure"), s, gc,
                          engine="router", claude_http=ch)
     assert len(c) == 1 and "confidence 40" in t.route
+
+
+@pytest.mark.anyio
+async def test_router_default_keeps_emergencies_on_primary_with_safety_net():
+    g: list = []
+    c: list = []
+    s = replace(S, gemini_api_key="k", claude_enabled=True)
+    sure = {**GOOD, "treatment": "General consultation", "urgency": "high"}
+    async with gemini_mock(sure, g) as gc, claude_mock(sure, c) as ch:
+        t = await triage(Enquiry(name="A", message="My throat is closing up after the injection"), s, gc,
+                         engine="router", claude_http=ch)
+    assert c == [] and t.route == "primary"
+    assert t.urgency == "emergency" and "998" in t.reply_draft   # the safety net, not a second model
 
 
 @pytest.mark.anyio

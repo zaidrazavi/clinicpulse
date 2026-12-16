@@ -221,6 +221,8 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="", help="only rows with this tag")
     ap.add_argument("--set", default="golden", choices=["golden", "holdout"],
                     help="holdout = 48 cases written before the rules were tuned, never used for tuning")
+    ap.add_argument("--rescore", action="store_true",
+                    help="re-score saved predictions in evals/results/ against the current labels (no model calls)")
     args = ap.parse_args(argv)
 
     base = load_settings()
@@ -235,14 +237,23 @@ async def main(argv: list[str] | None = None) -> int:
     results: dict[str, dict] = {}
     exit_code = 0
     for engine in [x.strip() for x in args.engines.split(",") if x.strip()]:
-        skip = engine_available(engine, s)
+        safe = engine.replace(":", "_").replace("/", "_") + ("" if args.set == "golden" else f".{args.set}")
+        saved = RESULTS / f"{safe}.json"
+        skip = None if args.rescore and saved.exists() else engine_available(engine, s)
         if skip:
             print(f"[{engine}] {skip}")
             results[engine] = {"status": skip}
             continue
         t0 = time.perf_counter()
-        preds = await run_engine(engine, rows, s, 1 if engine == "rules" else args.concurrency,
-                                 0 if engine == "rules" else args.rpm)
+        if args.rescore:
+            if not saved.exists():
+                print(f"[{engine}] no saved predictions to re-score")
+                results[engine] = {"status": "not run"}
+                continue
+            preds = json.loads(saved.read_text(encoding="utf-8"))["predictions"]
+        else:
+            preds = await run_engine(engine, rows, s, 1 if engine == "rules" else args.concurrency,
+                                     0 if engine == "rules" else args.rpm)
         if engine != "rules" and preds and all("error" in p for p in preds.values()):
             first = next(iter(preds.values()))["error"]
             print(f"[{engine}] every call failed ({first}); not scoring")
@@ -251,8 +262,7 @@ async def main(argv: list[str] | None = None) -> int:
         m = score(rows, preds)
         fails = failures(rows, preds)
         results[engine] = {"metrics": m}
-        safe = engine.replace(":", "_").replace("/", "_") + ("" if args.set == "golden" else f".{args.set}")
-        (RESULTS / f"{safe}.json").write_text(json.dumps(
+        saved.write_text(json.dumps(
             {"engine": engine, "golden_rows": len(rows), "metrics": m, "failures": fails,
              "predictions": preds}, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"[{engine}] {len(rows)} rows in {time.perf_counter() - t0:.1f}s — "
