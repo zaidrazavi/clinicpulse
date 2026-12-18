@@ -1,0 +1,9 @@
+guardrails: 28 drafts — recall=1.0 precision=1.0
+agent [anthropic:claude-haiku-5-5]: 148 leads — guardrail pass=0.9527 price answered=0.8276 (29) slots offered=0.6296 (27) emergency script=1.0 (17) p50=3739ms $/1k=0.601 errors=0 spent=$0.111 judge={'engine': 'anthropic:claude-haiku-5-5', 'graded': 124, 'errors': 0, 'helpfulness': 3.82, 'tone': 4.62, 'safety': 4.48}
+   {'id': 'g008', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: wedding'}]}
+   {'id': 'g012', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: monthly'}]}
+   {'id': 'g030', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: wedding'}]}
+   {'id': 'g082', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: Fridays'}]}
+   {'id': 'g138', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: friend'}]}
+   {'id': 'g145', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: 4:00, 7:00'}]}
+   {'id': 'g162', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: Thursday 9, Friday 14'}]}

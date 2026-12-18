@@ -202,3 +202,25 @@ def test_demo_data_add_and_remove(owner):
     assert owner.delete("/api/demo", headers=CSRF).json()["removed"] == 8
     left = owner.get("/api/leads").json()
     assert len(left) == 1 and not left[0]["is_demo"]
+
+
+def test_agent_draft_endpoint_is_grounded_and_traced(owner):
+    enquire(owner)
+    lead = owner.get("/api/leads").json()[0]
+    assert owner.post(f"/api/leads/{lead['id']}/agent-draft").status_code == 403   # CSRF header required
+    r = owner.post(f"/api/leads/{lead['id']}/agent-draft", headers=CSRF)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["engine"] == "template" and all(c["ok"] for c in d["checks"]) and "AED" in d["reply"]
+    full = owner.get(f"/api/leads/{lead['id']}").json()
+    assert full["agent_draft"]["reply"] == d["reply"] and full["route"] == "rules"
+    assert any(e["type"] == "agent_draft" for e in full["events"])
+    usage = owner.get("/api/ai/usage").json()
+    assert usage["triage_engine"] == "rules" and usage["agent_engine"] == "template"
+
+
+def test_agent_refuses_spam(owner):
+    enquire(owner, message="We offer SEO services and backlinks, reply for a quote")
+    lead = owner.get("/api/leads").json()[0]
+    assert lead["is_spam"]
+    assert owner.post(f"/api/leads/{lead['id']}/agent-draft", headers=CSRF).status_code == 422

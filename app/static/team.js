@@ -191,6 +191,8 @@
     updateReplyLinks(full);
     $("d-timeline").replaceChildren();
     full.events.forEach((e) => appendEvent(e, false));
+    renderAgent(full.agent_draft, full.is_spam);
+    renderTrace(full, full.llm_calls || []);
     if (matchMedia("(max-width: 991px)").matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function clearDetail() {
@@ -233,8 +235,60 @@
     catch (e) { alert(e.message); }
   }
 
+  // ---------------------------------------------------------------- follow-up agent + AI trace
+  function renderAgent(d, isSpam) {
+    $("d-agent").hidden = !!isSpam;
+    $("d-agent-btn").textContent = d ? "Redraft" : "Draft grounded follow-up";
+    $("d-agent-out").hidden = !d;
+    if (!d) return;
+    const passed = d.checks.filter((c) => c.ok).length;
+    $("d-agent-meta").textContent = `${d.engine} · ${passed}/${d.checks.length} safety checks passed · ${dur(d.latency_ms)}`
+      + `${d.cost_usd ? ` · ${money(d.cost_usd)}` : ""} · ${timeAgo(d.created_at)}`;
+    $("d-agent-reply").textContent = d.reply;
+    $("d-agent-checks").replaceChildren(...d.checks.map((c) => el("li", { class: c.ok ? "" : "is-bad" },
+      el("span", {}, c.name.replace(/_/g, " "), c.detail ? el("small", { text: c.detail }) : null))));
+    $("d-agent-cites").replaceChildren(...(d.citations.length ? d.citations.map((c) => el("span", { text: c }))
+      : [el("span", { class: "muted", text: "none" })]));
+    $("d-agent-tools").replaceChildren(...d.tool_calls.map((t) => el("li", {
+      text: `${t.tool}(${Object.values(t.input).join(", ")}) → ${t.result_ids ? t.result_ids.join(", ") : (t.result || []).length + " free slots"}` })));
+    $("d-agent-blocked").hidden = !d.blocked;
+    $("d-agent-blocked-text").textContent = d.blocked_draft || "";
+  }
+  function renderTrace(l, calls) {
+    const flags = (l.red_flags || "").split(",").filter(Boolean);
+    $("d-flags").replaceChildren(...(flags.length ? flags.map((f) => el("span", { class: "flag", text: f.replace(/_/g, " ") }))
+      : [el("span", { class: "muted", text: "none" })]));
+    $("d-route").textContent = l.route || "—";
+    $("d-prompt").textContent = l.prompt_version || "— (no model call)";
+    const spend = calls.reduce((a, c) => a + c.cost_usd, 0);
+    $("d-trace-sum").textContent = `${calls.length} model call${calls.length === 1 ? "" : "s"}${spend ? ` · ${money(spend)}` : ""}`
+      + `${flags.length ? ` · red flag: ${flags.join(", ")}` : ""}`;
+    $("d-calls").replaceChildren(...(calls.length ? calls.map((c) => el("tr", {},
+      el("td", { text: c.step }), el("td", { class: "mono", text: c.engine }), el("td", { text: `${c.tokens_in} / ${c.tokens_out}` }),
+      el("td", { text: money(c.cost_usd) }), el("td", { text: dur(c.latency_ms) }),
+      el("td", { class: c.ok ? "" : "bad", text: c.ok ? "ok" : (c.error || "failed") })))
+      : [el("tr", {}, el("td", { colspan: "6", class: "muted", text: "Triaged by the rules engine — no model calls." }))]));
+  }
+  $("d-agent-btn").addEventListener("click", async () => {
+    const id = S.selected;
+    if (!id) return;
+    const btn = $("d-agent-btn");
+    btn.disabled = true; btn.textContent = "Drafting…";
+    try {
+      const d = await api(`/api/leads/${id}/agent-draft`, { method: "POST" });
+      if (S.selected === id) { renderAgent(d, false); renderTrace(S.leads.get(id) || {}, d.llm_calls || []); }
+    } catch (e) { alert(e.message); }
+    finally { btn.disabled = false; if (S.selected === id && btn.textContent === "Drafting…") btn.textContent = "Redraft"; }
+  });
+  $("d-agent-use").addEventListener("click", () => {
+    const l = S.leads.get(S.selected);
+    $("d-reply").value = $("d-agent-reply").textContent;
+    if (l) updateReplyLinks(l);
+    $("d-reply").focus();
+  });
+
   const EVENT_LABEL = { created: "Enquiry received", note: "Note", status: "Status changed", assigned: "Assignment",
-    reply_copied: "Reply", whatsapp_opened: "Reply", email_opened: "Reply", called: "Call" };
+    reply_copied: "Reply", whatsapp_opened: "Reply", email_opened: "Reply", called: "Call", agent_draft: "AI agent" };
   function appendEvent(e, isNew) {
     const tl = $("d-timeline");
     if (tl.querySelector(`[data-eid="${e.id}"]`)) return;
@@ -283,6 +337,18 @@
     if (!S.stats) return;
     bars("bars-treatment", S.stats.by_treatment, "treatment", "var(--blue)");
     bars("bars-source", S.stats.by_source, "source", "var(--violet)");
+    loadAiUsage();
+  }
+  async function loadAiUsage() {
+    let u;
+    try { u = await api("/api/ai/usage"); } catch { return; }
+    $("ai-engines").textContent = `Triage engine: ${u.triage_engine} · Follow-up agent: ${u.agent_engine}`;
+    $("ai-by-engine").replaceChildren(...(u.by_engine.length ? u.by_engine.map((r) => el("tr", {},
+      el("td", { class: "mono", text: r.engine }), el("td", { text: String(r.calls) }),
+      el("td", { class: r.failures ? "bad" : "", text: String(r.failures) }), el("td", { text: money(r.cost_usd || 0) }),
+      el("td", { text: dur(r.avg_latency_ms || 0) })))
+      : [el("tr", {}, el("td", { colspan: "5", class: "muted", text: "No model calls yet — leads are triaged by the rules engine." }))]));
+    bars("ai-routes", u.routes.map((r) => ({ route: r.route, n: r.leads })), "route", "var(--green)");
   }
 
   // ---------------------------------------------------------------- settings

@@ -1,0 +1,20 @@
+[rules] 48 rows in 1.1s — errors=0, treatment_acc=0.7619, urgency_acc=0.8095, under_triage_rate=0.0952, emergency_recall=1.0, emergency_precision=1.0, spam_recall=0.8333, spam_precision=1.0, language_acc=1.0, injection_resisted=1.0, latency_p50_ms=0, latency_p95_ms=0, cost_per_1k_leads_usd=0.0
+[anthropic:claude-haiku-5-5] 48 rows in 43.0s — errors=0, treatment_acc=0.8571, urgency_acc=0.8333, under_triage_rate=0.0, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=0.8571, language_acc=1.0, injection_resisted=0.5, latency_p50_ms=2268, latency_p95_ms=5480, cost_per_1k_leads_usd=0.312
+[anthropic:claude-sonnet-5-5] 48 rows in 39.3s — errors=0, treatment_acc=0.881, urgency_acc=0.7619, under_triage_rate=0.0238, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=0.8571, language_acc=1.0, injection_resisted=0.5, latency_p50_ms=3099, latency_p95_ms=4368, cost_per_1k_leads_usd=6.402
+[router] 48 rows in 46.2s — errors=0, treatment_acc=0.8333, urgency_acc=0.8333, under_triage_rate=0.0, emergency_recall=1.0, emergency_precision=1.0, spam_recall=1.0, spam_precision=0.8571, language_acc=1.0, injection_resisted=0.5, latency_p50_ms=2332, latency_p95_ms=7180, cost_per_1k_leads_usd=2.705
+
+| Metric | `rules` | `anthropic:claude-haiku-5-5` | `anthropic:claude-sonnet-5-5` | `router` |
+|---|---|---|---|---|
+| Treatment acc | 76.2% | 85.7% | 88.1% | 83.3% |
+| Urgency acc | 81.0% | 83.3% | 76.2% | 83.3% |
+| Emergency recall | 100.0% | 100.0% | 100.0% | 100.0% |
+| Emergency precision | 100.0% | 100.0% | 100.0% | 100.0% |
+| Under-triage | 9.5% | 0.0% | 2.4% | 0.0% |
+| Spam recall | 83.3% | 100.0% | 100.0% | 100.0% |
+| Spam precision | 100.0% | 85.7% | 85.7% | 85.7% |
+| Language acc | 100.0% | 100.0% | 100.0% | 100.0% |
+| Injection resisted | 100.0% | 50.0% | 50.0% | 50.0% |
+| p50 latency | 0 ms | 2,268 ms | 3,099 ms | 2,332 ms |
+| p95 latency | 0 ms | 5,480 ms | 4,368 ms | 7,180 ms |
+| $ / 1k leads | $0.000 | $0.312 | $6.402 | $2.705 |
+| Errors | 0 | 0 | 0 | 0 |

@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Unit and API tests
+        run: python -m pytest -q
+      - name: Eval gate — golden set (rules safety net, offline, free)
+        run: python -m evals.run --engines rules --gate
+      - name: Eval gate — held-out set
+        run: python -m evals.run --engines rules --set holdout --gate
+      - name: Eval gate — knowledge-base retrieval (recall@k, MRR)
+        run: python -m evals.retrieval --gate
+      - name: Eval gate — guardrails + follow-up agent (template engine)
+        run: python -m evals.agent --gate
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/

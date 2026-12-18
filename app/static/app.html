@@ -78,6 +78,34 @@
               </div>
             </div>
           </div>
+          <div class="box box--agent" id="d-agent">
+            <div class="agent__head">
+              <div><p class="label">Follow-up agent</p>
+                <p class="muted small">Looks up the clinic's own prices &amp; policies and the calendar, then drafts a reply. Every fact is checked before you see it.</p></div>
+              <button class="btn btn--sm" id="d-agent-btn" type="button">Draft grounded follow-up</button>
+            </div>
+            <div id="d-agent-out" hidden>
+              <p class="muted small" id="d-agent-meta"></p>
+              <div class="agent__reply" id="d-agent-reply"></div>
+              <div class="row"><button class="btn btn--sm btn--light" id="d-agent-use" type="button">Use this draft</button></div>
+              <div class="agent__cols">
+                <div><p class="label">Safety checks</p><ul class="checks" id="d-agent-checks"></ul></div>
+                <div><p class="label">Sources used</p><div class="chips chips--static" id="d-agent-cites"></div>
+                  <p class="label" style="margin-top:1rem">Tool calls</p><ol class="tools" id="d-agent-tools"></ol></div>
+              </div>
+              <details class="agent__blocked" id="d-agent-blocked" hidden><summary>Blocked model draft</summary><p id="d-agent-blocked-text"></p></details>
+            </div>
+          </div>
+          <details class="box trace" id="d-trace">
+            <summary><span class="label">AI trace</span> <span class="muted small" id="d-trace-sum"></span></summary>
+            <dl class="kv">
+              <dt>Red flags</dt><dd id="d-flags"></dd>
+              <dt>Route</dt><dd id="d-route"></dd>
+              <dt>Prompt</dt><dd class="mono" id="d-prompt"></dd>
+            </dl>
+            <table class="tbl"><thead><tr><th>Step</th><th>Engine</th><th>Tokens in/out</th><th>Cost</th><th>Latency</th><th>Result</th></tr></thead>
+              <tbody id="d-calls"></tbody></table>
+          </details>
           <div class="grid2">
             <div class="box">
               <p class="label">Status</p>
@@ -102,6 +130,14 @@
     <div class="grid2">
       <div class="box"><p class="label">Enquiries by treatment</p><div class="bars" id="bars-treatment"></div></div>
       <div class="box"><p class="label">Enquiries by source</p><div class="bars" id="bars-source"></div></div>
+    </div>
+    <div class="box" style="margin-top:1.25rem">
+      <p class="label">AI operations</p>
+      <p class="muted small" id="ai-engines"></p>
+      <div class="grid2">
+        <div><table class="tbl"><thead><tr><th>Engine</th><th>Calls</th><th>Failed</th><th>Spend</th><th>Avg latency</th></tr></thead><tbody id="ai-by-engine"></tbody></table></div>
+        <div><p class="label">How leads were routed</p><div class="bars" id="ai-routes"></div></div>
+      </div>
     </div>
   </section>
 

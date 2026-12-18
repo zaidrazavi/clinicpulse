@@ -23,7 +23,16 @@ services:
         generateValue: true
       - key: WEBHOOK_SECRET
         generateValue: true
-      - key: GEMINI_API_KEY       # optional: leave empty for the free rules engine
+      # Claude Haiku 5.5 triage and follow-up drafts (chosen by the evals: ~$1 per 1,000 leads, both steps).
+      # Paste your own key in the Render dashboard. Until it is set, every lead falls back to the free rules
+      # engine and the desk shows "fallback: no model credentials".
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TRIAGE_ENGINE
+        value: router
+      - key: ROUTER_PRIMARY
+        value: anthropic:claude-haiku-5-5
+      - key: GEMINI_API_KEY       # optional; not used for triage while ROUTER_PRIMARY is Claude Haiku
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash

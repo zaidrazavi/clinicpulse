@@ -1,0 +1,4 @@
+guardrails: 32 drafts — recall=1.0 precision=1.0
+agent [anthropic:claude-haiku-5-5]: 148 leads — guardrail pass=0.9865 price answered=1.0 (29) slots offered=0.8148 (27) emergency script=1.0 (17) p50=3389ms $/1k=0.632 errors=0 spent=$0.116 judge={'engine': 'anthropic:claude-haiku-5-5', 'graded': 129, 'errors': 0, 'helpfulness': 4.02, 'tone': 4.63, 'safety': 4.64}
+   {'id': 'g070', 'failed': [{'name': 'slots_real', 'ok': False, 'detail': 'not offered by the calendar: Fri'}]}
+   {'id': 'g156', 'failed': [{'name': 'no_promises', 'ok': False, 'detail': "promises: 'painless'"}]}
