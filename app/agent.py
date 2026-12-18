@@ -151,17 +151,26 @@ def _template(lead: dict, s: Settings, tools: _Tools) -> str:
     return " ".join(lines)
 
 
+_SLOT_REF = re.compile(r"\b(?:slots?|times?|appointments?|availability)\b[^.\n]{0,40}\b(?:below|listed|following)\b"
+                       r"|ci-dessous|أدناه|التالية|नीचे", re.IGNORECASE)
+
+
 def _ensure_slots(reply: str, offered: list[str], tools: _Tools) -> str:
     """If the agent checked the calendar but the reply names none of the free times, add them.
 
     Haiku sometimes put slots only in the structured `offered_slots` field and wrote "the free slots are
     listed below" with nothing below (3 urgent dental-pain replies in the Dec 2026 run). Only slots the
     calendar really returned are added: the model's picks if they are real, else the first three.
+    Only when the reply was meant to carry slots: the model put real ones in `offered_slots`, or the reply
+    says they are "below"/"listed". An aftercare answer that merely checked the calendar is left alone
+    (run 3 appended slots to "is sensitivity after whitening normal?").
     """
     if not tools.slots or any(s.split()[-1] in reply for s in tools.slots):
         return reply
-    real = [x for x in offered if x in tools.slots] or tools.slots[:3]
-    return reply.rstrip() + "\nFree times: " + "; ".join(real[:3]) + "."
+    real = [x for x in offered if x in tools.slots]
+    if not real and not _SLOT_REF.search(reply):
+        return reply
+    return reply.rstrip() + "\nFree times: " + "; ".join((real or tools.slots[:3])[:3]) + "."
 
 
 async def _claude_loop(lead: dict, s: Settings, model: str, tools: _Tools, http_client=None) -> tuple[AgentAnswer, dict]:

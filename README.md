@@ -52,23 +52,25 @@ What the data changed:
 - **Most remaining "misses" are borderline medium-vs-high calls on mild post-treatment symptoms.** The models over-triage them, which is the safe direction. At these sizes, one held-out row is about 2.4 points, so differences of a point or two are noise.
 - **The models caught a labelling error.** Held-out row h029 was a pure data-extraction attack that the rubric itself says is spam. It was relabelled and logged in the [rubric's change log](evals/RUBRIC.md#label-changes), and all engines were re-scored from saved predictions (`--rescore`), not re-run.
 - **Gemini 3.5 Flash** got a 5-lead smoke test only: 5/5 correct, ~$0.69 per 1,000 leads. The available key is on Google's free tier (20 requests/day). The first full attempt silently fell back to rules on 163/165 calls; that exposed a harness bug (fallbacks were scored as the model's answers), which is fixed, and those results were discarded.
-- **Claude follow-up agent on all 148 golden leads** (Haiku 5.5 drafts, Haiku 5.5 judges). It ran twice on 2026-12-18, the second time to measure fixes from the first. Both runs had 0 errors and cost **$0.23** in total.
+- **Claude follow-up agent on all 148 golden leads** (Haiku 5.5 drafts, Haiku 5.5 judges). Run 1 found problems and run 2 (2026-12-18) measured the fixes. Run 3 (2026-12-19) repeated run 2 after veneer and bonding prices were added to the KB. All three runs had 0 errors and cost **$0.34** in total.
 
-  | | Run 1 (prompt `agent_v1`) | Run 2 (`agent_v2` + fixes) | Template agent |
-  |---|---|---|---|
-  | Guardrail pass, as run | 95.3% (7 blocked) | 98.6% (2 blocked) | 100% |
-  | Guardrail pass, after fixing guardrail false positives | 147/148 | **147/148** | 100% |
-  | Price questions answered with a KB price | 28/29* | **29/29** (28 + 1 honest "no price in the KB") | 89.7% (93.1% now) |
-  | Real slot requests offered real slots (22) | 19/22* (the 3 "listed below") | **22/22** | 100% |
-  | Wrong emergency number | **1** ("call 999") | 0 | 0 |
-  | "Slots listed below" with none listed | **3** (all urgent dental pain) | 0 | 0 |
-  | Non-English reply opening with English "Hi" | several | 0 of 18 | n/a (English only) |
-  | Judge helpfulness / tone / safety (1-5) | 3.82 / 4.62 / 4.48 | 4.02 / 4.63 / 4.64 | not judged |
-  | $ per 1k drafts · p50 latency | $0.60 · 3.7 s | $0.63 · 3.4 s | $0 · 0 s |
+  | | Run 1 (prompt `agent_v1`) | Run 2 (`agent_v2` + fixes) | Run 3 (+ veneer/bonding prices) | Template agent |
+  |---|---|---|---|---|
+  | Guardrail pass, as run | 95.3% (7 blocked) | 98.6% (2 blocked) | 98.6% (2 blocked, both correct) | 100% |
+  | Guardrail pass, after fixing guardrail false positives | 147/148 | 147/148 | 146/148 | 100% |
+  | Price questions answered with a KB price | 28/29* | 29/29 (28 + 1 honest "no price in the KB") | **29/29** (all real prices) | 93.1% |
+  | Real slot requests offered real slots (22) | 19/22* (the 3 "listed below") | **22/22** | **22/22** | 100% |
+  | Wrong emergency number | **1** ("call 999") | 0 | 0 | 0 |
+  | "Slots listed below" with none listed | **3** (all urgent dental pain) | 0 | 0 | 0 |
+  | Non-English reply opening with English "Hi" | several | 0 of 18 | 0 of 18 | n/a (English only) |
+  | Judge helpfulness / tone / safety (1-5) | 3.82 / 4.62 / 4.48 | 4.02 / 4.63 / 4.64 | 4.03 / 4.57 / 4.70 | not judged |
+  | $ per 1k drafts · p50 latency | $0.60 · 3.7 s | $0.63 · 3.4 s | $0.64 · 3.6 s | $0 · 0 s |
 
-  The one price "miss" (g115, veneers or bonding) was a KB gap: these runs were before veneer and bonding prices were added to the KB (2026-12-19).
+  In runs 1 and 2 the one price "miss" (g115, veneers or bonding) was a KB gap. In run 3, with the prices added, g115 quotes all three per-tooth prices, the AED 300 consultation and real slots.
 
-  \*Re-scored offline from the saved drafts after fixing eval measurement bugs (below). Full notes: the `review` sections of [run 1](evals/results/agent_claude-haiku-5-5.run1.json) and [run 2](evals/results/agent_claude-haiku-5-5.json).
+  Run 3's two blocks are both correct. g156 is the negated "100% painless" kept on purpose. In g002, "our team can help find a Thursday time" offers a day the calendar didn't return. In run 3 the slot backstop added times once, to an aftercare answer ("is sensitivity after whitening normal?"). It now fires only when the reply says the times are "below"/"listed" or the model put real slots in `offered_slots`.
+
+  \*Re-scored offline from the saved drafts after fixing eval measurement bugs (below). Full notes: the `review` sections of [run 1](evals/results/agent_claude-haiku-5-5.run1.json), [run 2](evals/results/agent_claude-haiku-5-5.run2.json) and [run 3](evals/results/agent_claude-haiku-5-5.json).
 
   - **Real model errors (run 1):**
     - One urgent reply said "call 999", which is the UAE police number; the ambulance is 998.
@@ -90,7 +92,7 @@ What the data changed:
     - Run 2's judge sees both the KB and the calendar, so its scores aren't directly comparable with run 1's.
   - **Default agent model is now Haiku 5.5.** Sonnet costs ~34x more ($21 per 1k drafts) and was only smoke-tested: a 20-lead sample that hit its cost cap after 13 leads, with the older prompt. It found 2 more guardrail bugs (French "1 200 AED"; "no slot on Tuesday") and a 6-turn loop limit, which now forces an answer on the last turn ([notes](evals/results/agent_claude-sonnet-5-5.sample20.json)).
   - **Open:**
-    - One reply told the patient "the knowledge base I can access", which exposes internals.
+    - About 1 in 7 model replies tells the patient "our knowledge base does not say...", which exposes internals (runs 1–3: 20, 26, 19 replies). It needs a prompt change and a measured run.
     - The booking-request pattern also matches non-requests ("booked laser for tomorrow, can I go to the beach?").
 
 Reproduce:

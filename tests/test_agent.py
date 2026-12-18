@@ -182,6 +182,8 @@ def test_slots_missing_from_reply_are_added():
     assert "Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sun 20 Dec 13:00" in out  # first three real ones
     kept = "Hi Sam, Saturday 19 December at 16:00 is free."
     assert _ensure_slots(kept, [], t) == kept                           # already names a slot time
+    aftercare = "Hi Sam, sensitivity for 24 to 48 hours is common after whitening. Book here: https://x/book"
+    assert _ensure_slots(aftercare, [], t) == aftercare                 # calendar checked, no slots meant
     no_cal = _Tools()
     assert _ensure_slots("Hi Sam, see you soon.", [], no_cal) == "Hi Sam, see you soon."
 
