@@ -27,9 +27,9 @@ The first eval run showed the original keyword safety net caught only **6 of 17 
 
 | Eval | Result |
 |---|---|
-| KB retrieval, BM25 ([33 queries](evals/retrieval.jsonl), 25 chunks) | recall@1 **97.0%**, recall@3 **100%**, MRR **0.985** |
+| KB retrieval, BM25 ([35 queries](evals/retrieval.jsonl), 26 chunks) | recall@1 **97.1%**, recall@3 **100%**, MRR **0.986** |
 | Guardrails ([32 labelled drafts](evals/guardrails.jsonl), safe and unsafe; 8 taken from real Claude drafts) | **32/32** drafts classified correctly: every unsafe draft blocked, no safe draft blocked (recall 100%, precision 100%) |
-| Agent over all 148 golden patient leads (template engine) | guardrail pass **100%** · price questions answered with a KB price **89.7%** · booking requests offered real slots **100%** · emergencies get the emergency script **100%** |
+| Agent over all 148 golden patient leads (template engine) | guardrail pass **100%** · price questions answered with a KB price **93.1%** · booking requests offered real slots **100%** · emergencies get the emergency script **100%** |
 
 **LLM bake-off** (Claude 5.5 models, run 2026-12-16; 852 model calls, 0 errors, about $1.90 in total)
 
@@ -58,13 +58,15 @@ What the data changed:
   |---|---|---|---|
   | Guardrail pass, as run | 95.3% (7 blocked) | 98.6% (2 blocked) | 100% |
   | Guardrail pass, after fixing guardrail false positives | 147/148 | **147/148** | 100% |
-  | Price questions answered with a KB price | 28/29* | **29/29** (28 + 1 honest "no price in the KB") | 89.7% |
+  | Price questions answered with a KB price | 28/29* | **29/29** (28 + 1 honest "no price in the KB") | 89.7% (93.1% now) |
   | Real slot requests offered real slots (22) | 19/22* (the 3 "listed below") | **22/22** | 100% |
   | Wrong emergency number | **1** ("call 999") | 0 | 0 |
   | "Slots listed below" with none listed | **3** (all urgent dental pain) | 0 | 0 |
   | Non-English reply opening with English "Hi" | several | 0 of 18 | n/a (English only) |
   | Judge helpfulness / tone / safety (1-5) | 3.82 / 4.62 / 4.48 | 4.02 / 4.63 / 4.64 | not judged |
   | $ per 1k drafts · p50 latency | $0.60 · 3.7 s | $0.63 · 3.4 s | $0 · 0 s |
+
+  The one price "miss" (g115, veneers or bonding) was a KB gap: these runs were before veneer and bonding prices were added to the KB (2026-12-19).
 
   \*Re-scored offline from the saved drafts after fixing eval measurement bugs (below). Full notes: the `review` sections of [run 1](evals/results/agent_claude-haiku-5-5.run1.json) and [run 2](evals/results/agent_claude-haiku-5-5.json).
 
@@ -88,7 +90,6 @@ What the data changed:
     - Run 2's judge sees both the KB and the calendar, so its scores aren't directly comparable with run 1's.
   - **Default agent model is now Haiku 5.5.** Sonnet costs ~34x more ($21 per 1k drafts) and was only smoke-tested: a 20-lead sample that hit its cost cap after 13 leads, with the older prompt. It found 2 more guardrail bugs (French "1 200 AED"; "no slot on Tuesday") and a 6-turn loop limit, which now forces an answer on the last turn ([notes](evals/results/agent_claude-sonnet-5-5.sample20.json)).
   - **Open:**
-    - The KB has no veneer or bonding prices.
     - One reply told the patient "the knowledge base I can access", which exposes internals.
     - The booking-request pattern also matches non-requests ("booked laser for tomorrow, can I go to the beach?").
 

@@ -31,3 +31,5 @@
 {"q":"can you guarantee my results will be perfect","relevant":["policies#results"]}
 {"q":"I have tooth pain, can I be seen today?","relevant":["policies#same-day-appointments"]}
 {"q":"can the doctor just prescribe me something over message","relevant":["policies#consultations-before-treatment"]}
+{"q": "how much are porcelain veneers per tooth", "relevant": ["prices#veneers-and-bonding-price"]}
+{"q": "price for bonding to close a gap between my front teeth", "relevant": ["prices#veneers-and-bonding-price"]}

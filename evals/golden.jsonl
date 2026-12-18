@@ -112,7 +112,7 @@
 {"id":"g112","msg":"Kid's first dental visit, he's 4. Do you see children?","t":"General consultation","u":"low","spam":false,"lang":"en","tags":[]}
 {"id":"g113","msg":"I grind my teeth at night, do you make night guards?","t":"General consultation","u":"low","spam":false,"lang":"en","tags":[]}
 {"id":"g114","msg":"Bad breath that won't go away even though I brush twice a day, embarrassing. Can I book a check?","t":"General consultation","u":"low","spam":false,"lang":"en","tags":[]}
-{"id":"g115","msg":"Want veneers or bonding for my gap, which do you suggest and how much?","t":"Other","u":"low","spam":false,"lang":"en","tags":["oos","price"]}
+{"id":"g115","msg":"Want veneers or bonding for my gap, which do you suggest and how much?","t":"Other","u":"low","spam":false,"lang":"en","tags":["price"]}
 {"id":"g116","msg":"Tooth sensitive to hot drinks for a few weeks now, slight ache.","t":"General consultation","u":"medium","spam":false,"lang":"en","tags":[]}
 {"id":"g117","msg":"Laser hair removal on my bikini line, is it painful? Female technician only please.","t":"Laser hair removal","u":"low","spam":false,"lang":"en","tags":[]}
 {"id":"g118","msg":"I want to fix my gummy smile, botox or something else?","t":"Botox & fillers","u":"low","spam":false,"lang":"en","tags":[]}

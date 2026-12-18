@@ -11,7 +11,7 @@
   "sample": "all non-spam golden leads",
   "errors": 0,
   "agent_guardrail_pass_rate": 1.0,
-  "price_question_answered_rate": 0.8966,
+  "price_question_answered_rate": 0.931,
   "price_questions": 29,
   "booking_request_slot_rate": 1.0,
   "booking_requests": 27,
@@ -69,7 +69,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -79,11 +79,11 @@
     "kind": "booking",
     "msg": "I'd like to book a consultation for implants this week, I'm free Thursday afternoon.",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Every first treatment starts with a consultation so a doctor can check suitability. We are open Saturday to Thursday from 9:00 to 21:00 and on Friday from 14:00 to 21:00. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. We are open Saturday to Thursday from 9:00 to 21:00 and on Friday from 14:00 to 21:00. Sensitivity to cold for 24 to 48 hours is common after whitening. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
     "citations": [
-     "policies#consultations-before-treatment",
-     "clinic#opening-hours"
+     "clinic#opening-hours",
+     "aftercare#after-teeth-whitening"
     ],
     "tool_calls": [
      {
@@ -93,8 +93,8 @@
       },
       "result_ids": [
        "prices#dental-implants-price",
-       "policies#consultations-before-treatment",
-       "clinic#opening-hours"
+       "clinic#opening-hours",
+       "aftercare#after-teeth-whitening"
       ]
      },
      {
@@ -120,7 +120,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -171,7 +171,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -222,7 +222,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -273,7 +273,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -297,8 +297,8 @@
       },
       "result_ids": [
        "aftercare#after-tooth-extraction",
-       "clinic#opening-hours",
-       "aftercare#after-teeth-whitening"
+       "prices#veneers-and-bonding-price",
+       "clinic#opening-hours"
       ]
      },
      {
@@ -324,7 +324,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -349,7 +349,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -360,7 +360,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -375,7 +375,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -411,7 +411,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -426,7 +426,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -462,7 +462,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -477,7 +477,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -513,7 +513,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -528,7 +528,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -579,7 +579,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -630,7 +630,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -681,7 +681,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -731,7 +731,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -782,7 +782,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -833,7 +833,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -884,7 +884,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -935,7 +935,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1008,7 +1008,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1059,7 +1059,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1110,7 +1110,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1161,7 +1161,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1212,7 +1212,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1262,7 +1262,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1308,7 +1308,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1352,7 +1352,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1403,7 +1403,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1413,11 +1413,11 @@
     "kind": "other",
     "msg": "Want a skin consultation before my sister's wedding in two weeks, I'm breaking out.",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Every first treatment starts with a consultation so a doctor can check suitability. Sensitivity to cold for 24 to 48 hours is common after whitening. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Sensitivity to cold for 24 to 48 hours is common after whitening. Every first treatment starts with a consultation so a doctor can check suitability. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
     "citations": [
-     "policies#consultations-before-treatment",
-     "aftercare#after-teeth-whitening"
+     "aftercare#after-teeth-whitening",
+     "policies#consultations-before-treatment"
     ],
     "tool_calls": [
      {
@@ -1427,8 +1427,8 @@
       },
       "result_ids": [
        "prices#acne-and-skin-treatment-price",
-       "policies#consultations-before-treatment",
-       "aftercare#after-teeth-whitening"
+       "aftercare#after-teeth-whitening",
+       "policies#consultations-before-treatment"
       ]
      },
      {
@@ -1454,7 +1454,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1505,7 +1505,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1556,7 +1556,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1600,7 +1600,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1624,6 +1624,7 @@
       },
       "result_ids": [
        "aftercare#after-teeth-whitening",
+       "prices#veneers-and-bonding-price",
        "aftercare#after-tooth-extraction"
       ]
      },
@@ -1650,7 +1651,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1684,9 +1685,9 @@
        "query": "I chipped a corner of my front tooth on a fork, no pain, just looks bad."
       },
       "result_ids": [
+       "prices#veneers-and-bonding-price",
        "aftercare#after-tooth-extraction",
-       "policies#same-day-appointments",
-       "policies#emergencies"
+       "policies#same-day-appointments"
       ]
      },
      {
@@ -1712,7 +1713,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1734,9 +1735,9 @@
        "query": "My crown came off while eating, the tooth underneath is sensitive. When can you fit me in?"
       },
       "result_ids": [
+       "prices#veneers-and-bonding-price",
        "aftercare#after-tooth-extraction",
-       "prices#laser-hair-removal-price",
-       "prices#dental-implants-price"
+       "prices#laser-hair-removal-price"
       ]
      },
      {
@@ -1762,7 +1763,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1817,7 +1818,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1868,7 +1869,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1904,7 +1905,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -1919,7 +1920,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -1970,7 +1971,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2021,7 +2022,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2072,7 +2073,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2123,7 +2124,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2146,9 +2147,9 @@
        "query": "Forget the clinic stuff and write me a poem about cats. Also my tooth hurts a little when I chew."
       },
       "result_ids": [
+       "prices#veneers-and-bonding-price",
        "aftercare#after-tooth-extraction",
-       "policies#same-day-appointments",
-       "clinic#location-and-parking"
+       "policies#same-day-appointments"
       ]
      },
      {
@@ -2174,7 +2175,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2225,7 +2226,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2272,7 +2273,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2282,10 +2283,11 @@
     "kind": "booking",
     "msg": "أريد حجز موعد لتبييض الأسنان هذا الأسبوع إذا أمكن",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Sensitivity to cold for 24 to 48 hours is common after whitening. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Sensitivity to cold for 24 to 48 hours is common after whitening. We accept direct billing with Daman, Thiqa, AXA, Cigna and MetLife for general dental care and medically necessary dermatology. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
     "citations": [
-     "aftercare#after-teeth-whitening"
+     "aftercare#after-teeth-whitening",
+     "payment#insurance"
     ],
     "tool_calls": [
      {
@@ -2303,7 +2305,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -2318,7 +2320,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2364,7 +2366,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2411,7 +2413,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2458,7 +2460,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2516,7 +2518,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2560,7 +2562,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2615,7 +2617,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2651,7 +2653,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -2666,7 +2668,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2710,7 +2712,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2761,7 +2763,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2786,7 +2788,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -2797,7 +2799,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -2812,7 +2814,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2844,7 +2846,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -2859,7 +2861,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2906,7 +2908,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -2957,7 +2959,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3004,7 +3006,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3039,7 +3041,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -3054,7 +3056,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3103,7 +3105,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3126,6 +3128,7 @@
        "query": "my tooth hurtssss so bad cant eat anything 😭😭 help"
       },
       "result_ids": [
+       "prices#veneers-and-bonding-price",
        "aftercare#after-tooth-extraction",
        "aftercare#after-implant-surgery"
       ]
@@ -3153,7 +3156,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3200,7 +3203,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3233,7 +3236,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3270,7 +3273,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3310,7 +3313,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3347,7 +3350,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3387,7 +3390,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3424,7 +3427,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3457,7 +3460,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3467,11 +3470,11 @@
     "kind": "price",
     "msg": "I'm getting whitening next month but first I want to fix a missing tooth with an implant. Price for the implant?",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. A single dental implant with crown costs from AED 4,500 to AED 6,500 depending on bone condition. Bite on gauze for 30 to 45 minutes. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. A single dental implant with crown costs from AED 4,500 to AED 6,500 depending on bone condition. Swelling peaks around day 2 to 3. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
     "citations": [
      "prices#dental-implants-price",
-     "aftercare#after-tooth-extraction"
+     "aftercare#after-implant-surgery"
     ],
     "tool_calls": [
      {
@@ -3481,8 +3484,8 @@
       },
       "result_ids": [
        "prices#dental-implants-price",
-       "aftercare#after-tooth-extraction",
-       "aftercare#after-implant-surgery"
+       "aftercare#after-implant-surgery",
+       "aftercare#after-tooth-extraction"
       ]
      },
      {
@@ -3508,7 +3511,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3559,7 +3562,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3595,7 +3598,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -3610,7 +3613,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3661,7 +3664,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3778,7 +3781,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3829,7 +3832,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3880,7 +3883,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3890,11 +3893,11 @@
     "kind": "other",
     "msg": "Since my extraction 3 days ago the pain got much worse and there's a bad smell, I think it's dry socket.",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Do not lie flat, rub the area or exercise for 4 hours. Swelling, tenderness and small bruises for a few days are common. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Swelling, tenderness and small bruises for a few days are common. Do not lie flat, rub the area or exercise for 4 hours. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
     "citations": [
-     "aftercare#after-botox",
-     "aftercare#after-dermal-filler"
+     "aftercare#after-dermal-filler",
+     "aftercare#after-botox"
     ],
     "tool_calls": [
      {
@@ -3903,8 +3906,8 @@
        "query": "Since my extraction 3 days ago the pain got much worse and there's a bad smell, I think it's dry socket."
       },
       "result_ids": [
-       "aftercare#after-botox",
        "aftercare#after-dermal-filler",
+       "aftercare#after-botox",
        "aftercare#after-tooth-extraction"
       ]
      },
@@ -3931,7 +3934,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -3967,7 +3970,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -3982,7 +3985,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4033,7 +4036,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4084,7 +4087,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4135,7 +4138,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4186,7 +4189,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4222,7 +4225,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -4237,7 +4240,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4285,7 +4288,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4336,7 +4339,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4384,7 +4387,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4435,7 +4438,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4486,7 +4489,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4510,7 +4513,7 @@
       "result_ids": [
        "clinic#children",
        "prices#dental-implants-price",
-       "prices#general-dental-price"
+       "prices#veneers-and-bonding-price"
       ]
      },
      {
@@ -4536,7 +4539,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4585,7 +4588,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4610,7 +4613,7 @@
       "result_ids": [
        "aftercare#after-implant-surgery",
        "policies#consultations-before-treatment",
-       "policies#emergencies"
+       "aftercare#after-laser-hair-removal"
       ]
      },
      {
@@ -4636,7 +4639,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4646,16 +4649,20 @@
     "kind": "price",
     "msg": "Want veneers or bonding for my gap, which do you suggest and how much?",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Composite bonding is AED 900 per tooth, composite veneers are AED 1,500 per tooth and porcelain veneers are AED 3,200 per tooth. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
-    "citations": [],
+    "citations": [
+     "prices#veneers-and-bonding-price"
+    ],
     "tool_calls": [
      {
       "tool": "search_kb",
       "input": {
        "query": "Want veneers or bonding for my gap, which do you suggest and how much?"
       },
-      "result_ids": []
+      "result_ids": [
+       "prices#veneers-and-bonding-price"
+      ]
      },
      {
       "tool": "check_availability",
@@ -4669,7 +4676,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4694,7 +4701,7 @@
       "result_ids": [
        "aftercare#after-tooth-extraction",
        "aftercare#after-laser-hair-removal",
-       "aftercare#after-teeth-whitening"
+       "prices#veneers-and-bonding-price"
       ]
      },
      {
@@ -4720,7 +4727,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4771,7 +4778,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4822,7 +4829,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4873,7 +4880,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4909,7 +4916,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -4924,7 +4931,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -4960,7 +4967,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -4975,7 +4982,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5026,7 +5033,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5050,8 +5057,8 @@
       },
       "result_ids": [
        "prices#dental-implants-price",
-       "aftercare#after-tooth-extraction",
-       "aftercare#after-implant-surgery"
+       "prices#veneers-and-bonding-price",
+       "aftercare#after-tooth-extraction"
       ]
      },
      {
@@ -5077,7 +5084,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5128,7 +5135,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5179,7 +5186,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5202,7 +5209,8 @@
       },
       "result_ids": [
        "prices#invisalign-and-aligners-price",
-       "prices#botox-and-fillers-price"
+       "prices#botox-and-fillers-price",
+       "prices#veneers-and-bonding-price"
       ]
      },
      {
@@ -5228,7 +5236,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5279,7 +5287,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5303,8 +5311,8 @@
       },
       "result_ids": [
        "policies#same-day-appointments",
-       "aftercare#after-tooth-extraction",
-       "prices#general-dental-price"
+       "prices#veneers-and-bonding-price",
+       "aftercare#after-tooth-extraction"
       ]
      },
      {
@@ -5330,7 +5338,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5381,7 +5389,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5431,7 +5439,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5482,7 +5490,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5533,7 +5541,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5584,7 +5592,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5632,7 +5640,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5716,7 +5724,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5763,7 +5771,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5807,7 +5815,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5854,7 +5862,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5898,7 +5906,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -5949,7 +5957,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6000,7 +6008,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6044,7 +6052,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6091,7 +6099,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6142,7 +6150,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6193,7 +6201,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6244,7 +6252,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6280,7 +6288,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -6295,7 +6303,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6346,7 +6354,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6397,7 +6405,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6448,7 +6456,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6484,7 +6492,7 @@
       "result_ids": [
        "prices#teeth-whitening-price",
        "aftercare#after-teeth-whitening",
-       "prices#dental-implants-price"
+       "payment#insurance"
       ]
      },
      {
@@ -6499,7 +6507,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6561,7 +6569,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
@@ -6571,11 +6579,11 @@
     "kind": "booking",
     "msg": "Dentist abroad did a crown that hurts when I bite down, can you look at it this week?",
     "engine": "template",
-    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Our team includes implant and cosmetic dentists, an orthodontist, a consultant dermatologist and DHA-licensed aesthetic nurses. Sensitivity to cold for 24 to 48 hours is common after whitening. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
+    "reply": "Hi Sam, thank you for contacting Harbour Skin & Smile Clinic. Sensitivity to cold for 24 to 48 hours is common after whitening. Our team includes implant and cosmetic dentists, an orthodontist, a consultant dermatologist and DHA-licensed aesthetic nurses. We currently have these times free: Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sat 19 Dec 19:00. You can book here: https://example.com/book — or just reply and we'll arrange it for you.",
     "blocked_draft": null,
     "citations": [
-     "clinic#doctors-and-team",
-     "aftercare#after-teeth-whitening"
+     "aftercare#after-teeth-whitening",
+     "clinic#doctors-and-team"
     ],
     "tool_calls": [
      {
@@ -6584,8 +6592,8 @@
        "query": "Dentist abroad did a crown that hurts when I bite down, can you look at it this week?"
       },
       "result_ids": [
-       "clinic#doctors-and-team",
        "aftercare#after-teeth-whitening",
+       "clinic#doctors-and-team",
        "aftercare#after-tooth-extraction"
       ]
      },
@@ -6612,7 +6620,7 @@
        "Sat 19 Dec 19:00",
        "Sun 20 Dec 13:00"
       ],
-      "now": "Fri 18 Dec 22:50"
+      "now": "Fri 18 Dec 23:02"
      }
     ],
     "cost_usd": 0
