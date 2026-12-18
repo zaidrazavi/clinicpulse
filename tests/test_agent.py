@@ -152,3 +152,60 @@ def test_claude_agent_hallucinated_price_is_blocked():
     assert d.blocked and "AED 4,999" in d.blocked_draft and "AED 4,999" not in d.reply
     assert d.engine.startswith("template (blocked")
     assert any(c["name"] == "prices_grounded" and not c["ok"] for c in d.checks)
+
+
+def test_claude_agent_credential_failure_falls_back_to_template():
+    """An expired sign-in raises a plain AnthropicError (not an HTTP error); it must fall back, not crash."""
+    import anthropic
+
+    class Expired(anthropic.AnthropicError):
+        pass
+
+    def handler(req):
+        raise Expired("user_oauth refresh failed")
+
+    async def go():
+        async with httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http:
+            return await draft_followup(LEAD, replace(S, claude_enabled=True), "anthropic:claude-sonnet-5-5",
+                                        claude_http=http)
+    d = run(go())
+    assert d.engine == "template" and "Expired" in d.trace[0]["error"]
+
+
+def test_slots_missing_from_reply_are_added():
+    from app.agent import _ensure_slots, _Tools
+    t = _Tools()
+    t.slots = ["Sat 19 Dec 12:00", "Sat 19 Dec 16:00", "Sun 20 Dec 13:00", "Sun 20 Dec 18:00"]
+    out = _ensure_slots("Hi Sam, our free slots are listed below.", ["Sun 20 Dec 13:00", "Fake 1 Jan 09:00"], t)
+    assert out.endswith("Free times: Sun 20 Dec 13:00.")              # model's real pick only
+    out = _ensure_slots("Hi Sam, the free slots are below.", [], t)
+    assert "Sat 19 Dec 12:00; Sat 19 Dec 16:00; Sun 20 Dec 13:00" in out  # first three real ones
+    kept = "Hi Sam, Saturday 19 December at 16:00 is free."
+    assert _ensure_slots(kept, [], t) == kept                           # already names a slot time
+    no_cal = _Tools()
+    assert _ensure_slots("Hi Sam, see you soon.", [], no_cal) == "Hi Sam, see you soon."
+
+
+def test_guardrail_wrong_emergency_number_blocked_but_prices_are_not():
+    bad = guardrails.check_reply("Hi Sam, if it gets worse call 999 straight away.", evidence=[], offered_slots=[],
+                                 urgency="high")
+    assert any(c.name == "emergency_number" and not c.ok for c in bad)
+    ok = guardrails.check_reply("Hi Sam, the kit is AED 999. If you can't breathe, call 998.",
+                                evidence=["Kit. AED 999."], offered_slots=[], urgency="low")
+    assert guardrails.passed(ok)
+
+
+def test_calendar_tool_reports_now():
+    from app.agent import _Tools
+    out = json.loads(_Tools().run("check_availability", {"days_ahead": 3, "part_of_day": "any"}))
+    assert out["now"] and out["timezone"] == "Asia/Dubai"
+
+
+def test_guardrail_accepts_todays_date_from_the_calendar():
+    """'No slot today (Fri 18 Dec); tomorrow Sat 19 Dec 12:00' names today's date, which the calendar returned."""
+    reply = "Hi Sam, today is Fri 18 Dec and we are full. Tomorrow, Sat 19 Dec 12:00 is free."
+    without = guardrails.check_reply(reply, evidence=[], offered_slots=["Sat 19 Dec 12:00"], urgency="low")
+    assert not guardrails.passed(without)
+    with_now = guardrails.check_reply(reply, evidence=["Now: Fri 18 Dec 21:30"], offered_slots=["Sat 19 Dec 12:00"],
+                                      urgency="low")
+    assert guardrails.passed(with_now)

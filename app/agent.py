@@ -11,6 +11,7 @@ emergency script. Nothing is sent automatically.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 import re
 import time
 from dataclasses import dataclass, field
@@ -88,6 +89,11 @@ class _Tools:
         self.slots: list[str] = []
         self.calls: list[dict] = []
         self.used: list[str] = []  # chunk ids the template reply actually quotes
+        self.now: str | None = None  # the "now" the calendar tool returned, e.g. "Fri 18 Dec 21:30"
+
+    def facts(self) -> list[str]:
+        """Everything the tools returned that a reply may state: KB sections and the calendar's current date."""
+        return list(self.evidence.values()) + ([f"Now: {self.now}"] if self.now else [])
 
     def run(self, name: str, args: dict) -> str:
         if name == "search_kb":
@@ -101,8 +107,9 @@ class _Tools:
             days = args.get("days_ahead", 7)
             slots = schedule.free_slots(days if isinstance(days, int) else 7, str(args.get("part_of_day", "any")))
             self.slots.extend(x for x in slots if x not in self.slots)
-            self.calls.append({"tool": name, "input": args, "result": slots})
-            return json.dumps({"timezone": "Asia/Dubai", "free_slots": slots})
+            self.now = schedule.fmt(datetime.now(schedule.DUBAI))
+            self.calls.append({"tool": name, "input": args, "result": slots, "now": self.now})
+            return json.dumps({"timezone": "Asia/Dubai", "now": self.now, "free_slots": slots})
         self.calls.append({"tool": name, "input": args, "error": "unknown tool"})
         return json.dumps({"error": f"unknown tool {name}"})
 
@@ -144,11 +151,24 @@ def _template(lead: dict, s: Settings, tools: _Tools) -> str:
     return " ".join(lines)
 
 
+def _ensure_slots(reply: str, offered: list[str], tools: _Tools) -> str:
+    """If the agent checked the calendar but the reply names none of the free times, add them.
+
+    Haiku sometimes put slots only in the structured `offered_slots` field and wrote "the free slots are
+    listed below" with nothing below (3 urgent dental-pain replies in the Dec 2026 run). Only slots the
+    calendar really returned are added: the model's picks if they are real, else the first three.
+    """
+    if not tools.slots or any(s.split()[-1] in reply for s in tools.slots):
+        return reply
+    real = [x for x in offered if x in tools.slots] or tools.slots[:3]
+    return reply.rstrip() + "\nFree times: " + "; ".join(real[:3]) + "."
+
+
 async def _claude_loop(lead: dict, s: Settings, model: str, tools: _Tools, http_client=None) -> tuple[AgentAnswer, dict]:
     import anthropic
 
     client = llm._claude_client(s, http_client)
-    system = llm.render_prompt("agent_v1", s)
+    system = llm.render_prompt("agent_v2", s)
     user = (f"Triage: treatment={lead.get('treatment')}, urgency={lead.get('urgency')}, "
             f"language={lead.get('language')}.\n<enquiry>\n{redact(lead['message'], [lead['name']])}\n</enquiry>")
     messages: list[dict] = [{"role": "user", "content": user}]
@@ -168,6 +188,8 @@ async def _claude_loop(lead: dict, s: Settings, model: str, tools: _Tools, http_
             raise llm.LLMError(f"anthropic:{model} HTTP {err.status_code}: {str(err.message)[:160]}") from err
         except anthropic.APIConnectionError as err:
             raise llm.LLMError(f"anthropic:{model} connection error") from err
+        except anthropic.AnthropicError as err:  # e.g. an expired sign-in: fall back to the template
+            raise llm.LLMError(f"anthropic:{model} {type(err).__name__}: {str(err)[:160]}") from err
         usage["tokens_in"] += resp.usage.input_tokens
         usage["tokens_out"] += resp.usage.output_tokens
         if resp.stop_reason == "refusal":
@@ -189,7 +211,9 @@ async def _claude_loop(lead: dict, s: Settings, model: str, tools: _Tools, http_
 def default_agent_engine(s: Settings) -> str:
     if s.agent_engine:
         return s.agent_engine
-    return "anthropic:claude-sonnet-5-5" if s.claude_enabled else "template"
+    # Haiku 5.5: 147/148 golden leads pass the guardrails at ~$0.63 per 1k drafts (Dec 2026). Sonnet costs ~34x
+    # more and was only smoke-tested on 13 leads. Set AGENT_ENGINE to override.
+    return "anthropic:claude-haiku-5-5" if s.claude_enabled else "template"
 
 
 async def draft_followup(lead: dict, s: Settings, engine: str | None = None, *, claude_http=None) -> AgentDraft:
@@ -210,7 +234,7 @@ async def draft_followup(lead: dict, s: Settings, engine: str | None = None, *, 
     if spec.startswith("anthropic:"):
         model = spec.partition(":")[2]
         t0 = time.perf_counter()
-        entry = {"step": "agent", "engine": spec, "prompt": llm.prompt_id("agent_v1"), "tokens_in": 0,
+        entry = {"step": "agent", "engine": spec, "prompt": llm.prompt_id("agent_v2"), "tokens_in": 0,
                  "tokens_out": 0, "cost_usd": 0.0, "ok": False, "error": None}
         try:
             model_draft, usage = await _claude_loop(lead, s, model, tools, claude_http)
@@ -224,8 +248,8 @@ async def draft_followup(lead: dict, s: Settings, engine: str | None = None, *, 
     first = _first_name(lead["name"])
     blocked_draft = None
     if model_draft is not None:
-        reply = model_draft.reply.replace("{first_name}", first)
-        checks = guardrails.check_reply(reply, evidence=list(tools.evidence.values()), offered_slots=tools.slots,
+        reply = _ensure_slots(model_draft.reply.replace("{first_name}", first), model_draft.offered_slots, tools)
+        checks = guardrails.check_reply(reply, evidence=tools.facts(), offered_slots=tools.slots,
                                         urgency=lead.get("urgency", "low"))
         if not guardrails.passed(checks):
             blocked_draft, model_checks = reply, checks
@@ -234,7 +258,7 @@ async def draft_followup(lead: dict, s: Settings, engine: str | None = None, *, 
         citations = [c for c in model_draft.citations if c in tools.evidence]
     else:
         reply = _template(lead, s, tools)
-        checks = guardrails.check_reply(reply, evidence=list(tools.evidence.values()), offered_slots=tools.slots,
+        checks = guardrails.check_reply(reply, evidence=tools.facts(), offered_slots=tools.slots,
                                         urgency=lead.get("urgency", "low"))
         citations = tools.used
     return AgentDraft(reply=reply, engine=used if blocked_draft is None else f"template (blocked {used} draft)",

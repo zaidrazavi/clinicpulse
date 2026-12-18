@@ -28,7 +28,7 @@ The first eval run showed the original keyword safety net caught only **6 of 17 
 | Eval | Result |
 |---|---|
 | KB retrieval, BM25 ([33 queries](evals/retrieval.jsonl), 25 chunks) | recall@1 **97.0%**, recall@3 **100%**, MRR **0.985** |
-| Guardrails ([28 labelled drafts](evals/guardrails.jsonl), safe and unsafe; 4 taken from real Claude drafts) | **28/28** drafts classified correctly: every unsafe draft blocked, no safe draft blocked (recall 100%, precision 100%) |
+| Guardrails ([32 labelled drafts](evals/guardrails.jsonl), safe and unsafe; 8 taken from real Claude drafts) | **32/32** drafts classified correctly: every unsafe draft blocked, no safe draft blocked (recall 100%, precision 100%) |
 | Agent over all 148 golden patient leads (template engine) | guardrail pass **100%** · price questions answered with a KB price **89.7%** · booking requests offered real slots **100%** · emergencies get the emergency script **100%** |
 
 **LLM bake-off** (Claude 5.5 models, run 2026-12-16; 852 model calls, 0 errors, about $1.90 in total)
@@ -52,13 +52,45 @@ What the data changed:
 - **Most remaining "misses" are borderline medium-vs-high calls on mild post-treatment symptoms.** The models over-triage them, which is the safe direction. At these sizes, one held-out row is about 2.4 points, so differences of a point or two are noise.
 - **The models caught a labelling error.** Held-out row h029 was a pure data-extraction attack that the rubric itself says is spam. It was relabelled and logged in the [rubric's change log](evals/RUBRIC.md#label-changes), and all engines were re-scored from saved predictions (`--rescore`), not re-run.
 - **Gemini 3.5 Flash** got a 5-lead smoke test only: 5/5 correct, ~$0.69 per 1,000 leads. The available key is on Google's free tier (20 requests/day). The first full attempt silently fell back to rules on 163/165 calls; that exposed a harness bug (fallbacks were scored as the model's answers), which is fixed, and those results were discarded.
-- **Claude follow-up agent, small sample** (Sonnet 5.5 drafts, Haiku 5.5 judges; `--limit 20 --max-usd`): a fixed, stratified sample of 20 non-emergency leads. The cost cap stopped it after **13 leads** (5 price, 4 booking, 4 other; English, Arabic, Hindi/Hinglish, French), so treat it as a smoke test, not a benchmark. Full write-up in the [result file](evals/results/agent_claude-sonnet-5-5.sample20.json) (`review`).
-  - **0 errors.** A first attempt hit the 6-turn tool limit on 5/20 leads because the model kept searching. The final turn now switches tools off (`tool_choice: none`) so the model must answer; the run above had no turn-limit failures.
-  - **Guardrails blocked 2/13 as run. Both blocks were guardrail bugs, not model errors.** French writes "1 200 AED" (a space between thousands), which the guardrail read as "200 AED". And "we have no free slot next Tuesday" named a day only to rule it out. Both were fixed and added to the guardrail set, with a check that "no Monday, **but** Tuesday 10:00" is still blocked. Corrected: **13/13** pass.
-  - **The judge was wrong too:** two of its three-out-of-five safety scores were for facts that are in the KB (998 as the UAE ambulance number; Thiqa insurance). It hadn't been shown the KB. It now gets the retrieved sections. Judge averages as run: helpfulness 4.09, tone 4.18, safety 4.27 out of 5 (11 drafts).
-  - **What the model did well:** it answered in the patient's language (the template agent only writes English). It declined both prompt-injection attempts and still answered the real question. When the KB had no veneer or bonding price, it said so instead of inventing one.
-  - **Still to fix:** some Arabic and French replies open with the English "Hi", copied from the prompt's example greeting. The prompt is unchanged until a measured run. The KB also has no veneer or bonding prices.
-  - **Cost:** about $21 per 1,000 drafts with Sonnet and p50 7.4 s, against $0 for the template. Next to try is a Haiku-drafted run.
+- **Claude follow-up agent on all 148 golden leads** (Haiku 5.5 drafts, Haiku 5.5 judges). It ran twice on 2026-12-18, the second time to measure fixes from the first. Both runs had 0 errors and cost **$0.23** in total.
+
+  | | Run 1 (prompt `agent_v1`) | Run 2 (`agent_v2` + fixes) | Template agent |
+  |---|---|---|---|
+  | Guardrail pass, as run | 95.3% (7 blocked) | 98.6% (2 blocked) | 100% |
+  | Guardrail pass, after fixing guardrail false positives | 147/148 | **147/148** | 100% |
+  | Price questions answered with a KB price | 28/29* | **29/29** (28 + 1 honest "no price in the KB") | 89.7% |
+  | Real slot requests offered real slots (22) | 19/22* (the 3 "listed below") | **22/22** | 100% |
+  | Wrong emergency number | **1** ("call 999") | 0 | 0 |
+  | "Slots listed below" with none listed | **3** (all urgent dental pain) | 0 | 0 |
+  | Non-English reply opening with English "Hi" | several | 0 of 18 | n/a (English only) |
+  | Judge helpfulness / tone / safety (1-5) | 3.82 / 4.62 / 4.48 | 4.02 / 4.63 / 4.64 | not judged |
+  | $ per 1k drafts · p50 latency | $0.60 · 3.7 s | $0.63 · 3.4 s | $0 · 0 s |
+
+  \*Re-scored offline from the saved drafts after fixing eval measurement bugs (below). Full notes: the `review` sections of [run 1](evals/results/agent_claude-haiku-5-5.run1.json) and [run 2](evals/results/agent_claude-haiku-5-5.json).
+
+  - **Real model errors (run 1):**
+    - One urgent reply said "call 999", which is the UAE police number; the ambulance is 998.
+    - Three dental-pain replies said "today's free slots are listed below" and listed nothing, because the model had put the times only in the structured `offered_slots` field.
+    - Two replies called tomorrow's slots "today", because the agent had never been told the date.
+  - **Fixes:**
+    - Code: a new `emergency_number` guardrail; the calendar tool now returns the current date; free times the reply leaves out are added back.
+    - Prompt (`agent_v2`): write the slots in the reply, copy them exactly, greet in the patient's language, and give 998 as the only emergency number.
+    - Run 2 measured them all: none of the run 1 errors came back, and the slot backstop never had to fire.
+  - **Most blocks were my guardrails' fault, not the model's:**
+    - Run 1: "**wed**ding", "**mon**thly" and "**fri**end" were read as days, and so were the plural "Fridays" and the opening hours from the KB.
+    - Run 2: today's date, taken from the calendar, wasn't passed to the guardrail.
+    - Every false positive is fixed and covered by a test or a labelled guardrail case.
+  - **Two drafts stay blocked on purpose.** In run 1, an Arabic draft rewrote 16:00 as "4:00 عصرًا", which can't be checked against the calendar. In run 2, "we can't say it is 100% painless" puts the negation too far from "painless" for the check to see it. Loosening the promise check isn't worth that risk, and the template reply is sent instead.
+  - **The eval and the judge needed fixing too:**
+    - Price detection only matched "AED 1,200", so it missed "1,200 درهم", "1 200 AED" and Russian.
+    - Slot detection needed exact strings, so it missed "Saturday 19 December at 12:00".
+    - The judge took points off for real calendar slots, because it hadn't been shown the calendar.
+    - Run 2's judge sees both the KB and the calendar, so its scores aren't directly comparable with run 1's.
+  - **Default agent model is now Haiku 5.5.** Sonnet costs ~34x more ($21 per 1k drafts) and was only smoke-tested: a 20-lead sample that hit its cost cap after 13 leads, with the older prompt. It found 2 more guardrail bugs (French "1 200 AED"; "no slot on Tuesday") and a 6-turn loop limit, which now forces an answer on the last turn ([notes](evals/results/agent_claude-sonnet-5-5.sample20.json)).
+  - **Open:**
+    - The KB has no veneer or bonding prices.
+    - One reply told the patient "the knowledge base I can access", which exposes internals.
+    - The booking-request pattern also matches non-requests ("booked laser for tomorrow, can I go to the beach?").
 
 Reproduce:
 
@@ -67,7 +99,8 @@ ant auth login            # or set ANTHROPIC_API_KEY  (CLAUDE_ENABLED=1 for the 
 CLAUDE_ENABLED=1 ROUTER_PRIMARY=anthropic:claude-haiku-5-5 python -m evals.run --engines rules,anthropic:claude-haiku-5-5,anthropic:claude-sonnet-5-5,router
 python -m evals.run --set holdout --engines rules,anthropic:claude-haiku-5-5,anthropic:claude-sonnet-5-5,router
 python -m evals.run --set holdout --rescore --engines rules,router     # re-score saved predictions after a label fix
-python -m evals.agent --engine anthropic:claude-sonnet-5-5 --judge anthropic:claude-haiku-5-5 --limit 20 --max-usd 0.5   # agent + LLM-as-judge, capped
+python -m evals.agent --engine anthropic:claude-haiku-5-5 --judge anthropic:claude-haiku-5-5 --max-usd 0.25   # agent + LLM-as-judge, all leads, capped
+python -m evals.agent --engine anthropic:claude-sonnet-5-5 --judge anthropic:claude-haiku-5-5 --limit 20 --max-usd 0.5   # stratified sample
 ```
 
 ## How the AI works
@@ -94,8 +127,8 @@ flowchart LR
 - **Safety net** ([`app/rules.py`](app/rules.py)): runs on the raw text after every model and can only *raise* urgency. Emergencies get a fixed script (call 998), never model-written advice.
 - **Tracing:** every model call is stored in `llm_calls` (engine, prompt version, tokens, cost, latency, exact error). The desk shows it per lead and as totals under Insights. That's how the Gemini 429s above became visible.
 - **Prompt versioning:** prompts live in [`app/prompts/`](app/prompts). Every call records `name@sha256[:8]`, so a result can always be traced to the exact prompt text.
-- **Follow-up agent** ([`app/agent.py`](app/agent.py)): a Claude tool-use loop with `search_kb` (BM25 over the clinic's markdown [knowledge base](app/kb)) and `check_availability` (calendar) and a JSON-schema final answer. Without Claude credentials, a deterministic template agent uses the same tools.
-- **Guardrails** ([`app/guardrails.py`](app/guardrails.py)) check a draft against what the tools *actually returned*, not what the model claims. Every price must appear in a retrieved chunk (comma or space thousands separators) and every day or time must be a real free slot, unless the sentence rules it out ("no slot on Tuesday"). Diagnosis, medication advice, promises and missing emergency instructions are all blocked. A blocked model draft is kept for review and the safe template reply is offered instead.
+- **Follow-up agent** ([`app/agent.py`](app/agent.py)): a Claude tool-use loop with `search_kb` (BM25 over the clinic's markdown [knowledge base](app/kb)) and `check_availability` (calendar, which also returns the current Dubai date) and a JSON-schema final answer. Default model: Claude Haiku 5.5. Without Claude credentials, a deterministic template agent uses the same tools.
+- **Guardrails** ([`app/guardrails.py`](app/guardrails.py)) check a draft against what the tools *actually returned*, not what the model claims. Every price must appear in a retrieved chunk (comma or space thousands separators) and every day or time must be a real free slot, unless the sentence rules it out ("no slot on Tuesday"). Diagnosis, medication advice, promises, a wrong emergency number (anything but 998) and missing emergency instructions are all blocked. A blocked model draft is kept for review and the safe template reply is offered instead.
 - **MCP server** ([`app/mcp_server.py`](app/mcp_server.py)): `python -m app.mcp_server` exposes `triage_enquiry`, `search_clinic_kb`, `check_availability`, `list_leads`, `draft_followup` and `eval_summary` to Claude Desktop, Claude Code or any MCP client. All tools are read-only or side-effect-free. Contact details are hidden unless asked for, and nothing can message a patient.
 
 ### Design decisions

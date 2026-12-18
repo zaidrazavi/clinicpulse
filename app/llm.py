@@ -152,6 +152,8 @@ async def claude(model: str, system: str, user: str, s: Settings, schema: type,
         raise LLMError(f"anthropic:{model} connection error") from err
     except (ValidationError, ValueError) as err:
         raise LLMError(f"anthropic:{model} returned invalid output: {str(err)[:160]}") from err
+    except anthropic.AnthropicError as err:  # e.g. an expired sign-in: fall back like any other failure
+        raise LLMError(f"anthropic:{model} {type(err).__name__}: {str(err)[:160]}") from err
     if resp.stop_reason == "refusal":
         raise LLMError(f"anthropic:{model} refused")
     if resp.parsed_output is None:
