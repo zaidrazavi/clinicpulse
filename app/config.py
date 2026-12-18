@@ -40,7 +40,7 @@ class Settings:
     router_escalate: str = "anthropic:claude-sonnet-5-5"
     router_min_confidence: int = 70
     router_escalate_on_urgency: bool = False  # also escalate red flags / high / emergency (costly, see evals)
-    agent_engine: str = ""            # template | anthropic:<model>; empty = Claude Sonnet if enabled, else template
+    agent_engine: str = ""            # template | anthropic:<model>; empty = Claude Haiku if enabled, else template
     webhook_secret: str = ""
     slack_webhook_url: str = ""
     db_path: Path = Path(__file__).resolve().parent.parent / "data" / "leads.db"

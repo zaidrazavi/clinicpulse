@@ -217,7 +217,7 @@ For Claude Desktop, add `{"command": "<path>/.venv/Scripts/python", "args": ["-m
 
 1. Push this folder to a GitHub repo.
 2. Render → **New → Blueprint** → pick the repo. It reads `render.yaml`: a Starter instance with a 1 GB persistent disk, so data survives redeploys.
-3. Optional: set `GEMINI_API_KEY` (https://aistudio.google.com/apikey). Without it the free rules engine runs.
+3. Set `ANTHROPIC_API_KEY` (Claude Console → API keys) to turn on Claude Haiku 5.5 for triage and follow-up drafts. The blueprint already sets `TRIAGE_ENGINE=router` and `ROUTER_PRIMARY=anthropic:claude-haiku-5-5`. Until the key is set, every lead falls back to the free rules engine, and the desk shows why.
 4. Copy the generated `SETUP_TOKEN` from the service's Environment tab, open `https://YOUR-URL/setup`, and create the owner account.
 5. Invite your team from **Team**, and connect other forms using the webhook URL shown in **Settings**.
 
